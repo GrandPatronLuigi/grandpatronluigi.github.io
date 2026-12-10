@@ -1081,6 +1081,15 @@ const POSE_SIT = L => [[.26, .03, -.3], [.06, .03, -.44], [-.14, .05, -.3], [-.0
   poi(pid, { name: "Le Sanctuaire des Dragons", page: "codex-chapitre-xxxii-les-fleaux-et-leurs-histoires", realm: "sanctuaire", text: "Une dimension parallèle classée « Sanctuaire des Dragons », où se trouvent les Archiedragons : une étendue de pierre blanche, une vaste clairière rocheuse, et la lumière diffuse du sanctuaire.\n\nLes Archiedragons sont cinq créatures millénaires, chacune liée à un domaine élémentaire. Elles font partie des Fléaux, qui viennent de la partie 3." },
     isl, -BWk / 2 + 120, 420, -BDk / 2 + 200, 62); }
 
+/* ---- La carte du monde de Qualdi : un grand atlas qui flotte au-dessus de la partie 2 ---- */
+{ const at = new THREE.Group(), tx = new THREE.TextureLoader().load("img/qualdi_sat.webp", t => { t.colorSpace = THREE.SRGBColorSpace; });
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(90, 90, 4, 96), [std(0xe6c46a, 0x6a4a08, .3, { metalness: .9, roughness: .3 }), new THREE.MeshStandardMaterial({ map: tx, roughness: .8, emissive: 0xffffff, emissiveMap: tx, emissiveIntensity: .35 }), std(0x2a2430)]); at.add(plate);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(91, 3, 12, 96), std(0xe6c46a, 0x6a4a08, .4, { metalness: .95, roughness: .2 })); rim.rotation.x = Math.PI / 2; at.add(rim);
+  for (let k = 0; k < 2; k++) { const r = new THREE.Mesh(new THREE.TorusGeometry(110 + k * 14, 1.2, 8, 120), glow(0xffe0a0, .6)); r.rotation.x = Math.PI / 2 + .2 - k * .4; r.userData.spinY = .002 * (k ? -1 : 1); animated.push(r); at.add(r); }
+  at.add(halo(0xffe0a0, 260, .25)); at.rotation.x = -.35; at.userData.float = { sp: .3, ph: 1, y: 560 }; animated.push(at);
+  poi("p2", { name: "La carte du monde de Qualdi", page: "qualdi-le-monde-physique", realm: "qualdi_monde", text: "Une carte du monde détaillée de Qualdi 512, à explorer vue du ciel : le Givre, la Prairie et ses royaumes, l'Anarchie, le Terrain de jeu du Diable, l'océan de Merlin et le continent englouti." }, at, 0, 560, -BDk * .18, 110);
+  at.userData.info.el.classList.add("always", "big"); at.userData.info.el.innerHTML = "<small>Qualdi 512 · à explorer</small>La carte du monde"; }
+
 /* ================= Le relief de la carte du monde ================= */
 function groundAt(wx, wz) { const Pp = PARTS.find(p => Math.abs(wx - p.group.position.x) < BWk / 2); return Pp && Pp.H ? Pp.H(wx - Pp.group.position.x, wz) + Pp.group.position.y : 0; }
 { scene.updateMatrixWorld(true); const CELL = 6, sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -1568,6 +1577,128 @@ REALMS.terre = { needs: loadEarth, title: "La Terre", kicker: "Codex Infinitum �
       spot({ name: n === "Burj Khalifa" || n === "Carpates" || n === "Maldives" || n === "Sapienza" ? n : `${n}`, text: `Une propriété terrestre de Grand Patron Luigi${n === "Burj Khalifa" ? " : le Burj Khalifa, à Dubaï" : n === "Carpates" ? ", dans les Carpates" : ""}.`, page: L25 }, lon, lat, g, 1.2, n === "Burj Khalifa" ? 64 : 22); });
     R.motes(0xffffff, 300, 9000, 4500, 600, 1600, 3); } };
 
+
+/* ================= Le monde de Qualdi : une carte du monde détaillée ================= */
+const QW = {}, QEXT = 3200;
+function loadImgData(src) { return new Promise((ok, ko) => { const im = new Image(); im.onload = () => { const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const g = c.getContext("2d"); g.drawImage(im, 0, 0);
+  try { ok({ d: g.getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height }); } catch (e) { ko(e); } }; im.onerror = ko; im.src = src; }); }
+function loadQualdi() { if (QW.p) return QW.p; QW.p = Promise.all([
+    new Promise((ok, ko) => new THREE.TextureLoader().load("img/qualdi_sat.webp", t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; QW.tex = t; ok(); }, undefined, ko)),
+    loadImgData("img/qualdi_h.png").then(r => QW.h = r), loadImgData("img/qualdi_m.png").then(r => QW.m = r)]); QW.p.catch(() => { QW.p = null; }); return QW.p; }
+function qSample(img, x, z, ch = 0) { const fx = (x + QEXT) / (2 * QEXT) * img.w - .5, fz = (z + QEXT) / (2 * QEXT) * img.h - .5, i = Math.max(0, Math.min(img.w - 2, Math.floor(fx))), j = Math.max(0, Math.min(img.h - 2, Math.floor(fz))), u = Math.min(1, Math.max(0, fx - i)), v = Math.min(1, Math.max(0, fz - j)), p = (a, b) => img.d[(b * img.w + a) * 4 + ch];
+  return (p(i, j) * (1 - u) + p(i + 1, j) * u) * (1 - v) + (p(i, j + 1) * (1 - u) + p(i + 1, j + 1) * u) * v; }
+const qH = (x, z) => qSample(QW.h, x, z) / 255 * 420 - 120;
+function ship(len, col) { const g = new THREE.Group(), m = std(col, 0, 0, { metalness: .6, roughness: .4 }); const hull = new THREE.Mesh(new THREE.CylinderGeometry(len * .12, len * .06, len, 8, 1), m); hull.rotation.x = Math.PI / 2; hull.scale.set(1, 1, .5); hull.position.y = len * .03; g.add(hull);
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(len * .18, len * .02, len * .85), std(0x4a4e58)); deck.position.y = len * .07; g.add(deck); const isl = new THREE.Mesh(new THREE.BoxGeometry(len * .05, len * .1, len * .14), m); isl.position.set(len * .06, len * .13, -len * .1); g.add(isl); return g; }
+function starFort(R, wallH, col) { const g = new THREE.Group(), wm = std(col, 0, 0, { map: texRep(TX.brick, 6, 1), bumpMap: texRep(TX.brick, 6, 1), bumpScale: 1.4 }), n = 8, pts = [];
+  for (let i = 0; i < n * 2; i++) { const a = i / (n * 2) * Math.PI * 2, r = i % 2 ? R * .78 : R * 1.08; pts.push([Math.cos(a) * r, Math.sin(a) * r]); }
+  pts.forEach((a, i) => { const b = pts[(i + 1) % pts.length], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); const w = new THREE.Mesh(new THREE.BoxGeometry(L, wallH, wallH * .45), wm); w.position.set((a[0] + b[0]) / 2, wallH / 2, (a[1] + b[1]) / 2); w.rotation.y = -Math.atan2(dz, dx); g.add(w);
+    if (i % 2 === 0) { const t = tower(wallH * 1.8, wallH * .35, col, 0x3a4050, 0xffd890, { sides: 6, roofK: .25, win: 3 }); t.position.set(a[0], 0, a[1]); g.add(t); } });
+  const inner = new THREE.Mesh(new THREE.CylinderGeometry(R * .18, R * .2, wallH * 1.6, 24), wm); inner.position.y = wallH * .8; g.add(inner); return g; }
+REALMS.qualdi_monde = { needs: loadQualdi, title: "Le monde de Qualdi", kicker: "Qualdi 512 · la carte du monde", page: "qualdi-le-monde-physique", bg: 0x02040a, fog: .00008, sky: 0xffffff, ground: 0x20242c, hemi: .85, sun: 0xfff4e0, sunI: 1.9,
+  cam: V3(300, 2600, 2600), target: V3(0, 0, 0), starCol: 0xdfe8ff,
+  intro: () => "Le monde de Qualdi 512, vue du ciel : le Givre, la Prairie et ses royaumes, l'Anarchie, le Terrain de jeu du Diable, l'océan de Merlin et le continent englouti.\n\nLes royaumes sont entourés de leur frontière physique (trait plein) et la Prairie est partagée par les frontières psychologiques (pointillés), qui couvrent les terres sauvages.\n\nLa disposition des continents et des royaumes sur la carte est une proposition : les textes ne précisent pas où chacun se trouve, sauf Toride, à la frontière entre la Prairie et l'Anarchie.",
+  build(R) { const SZ = QEXT * 2, geo = new THREE.PlaneGeometry(SZ, SZ, 560, 560); geo.rotateX(-Math.PI / 2); const p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setY(i, qH(p.getX(i), p.getZ(i))); geo.computeVertexNormals();
+    R.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: QW.tex, roughness: .9, envMapIntensity: .2, bumpMap: texRep(TX.stone, 120, 120), bumpScale: 1.2 })));
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(SZ * 1.5, SZ * 1.5), new THREE.MeshStandardMaterial({ color: 0x0a3a6a, transparent: true, opacity: .3, roughness: .1, metalness: .2, envMapIntensity: .9 })); sea.rotation.x = -Math.PI / 2; sea.position.y = .5; R.add(sea);
+    const ct = CLOUD_TEX.clone(); ct.repeat.set(2, 2); ct.needsUpdate = true; const clouds = new THREE.Mesh(new THREE.PlaneGeometry(SZ, SZ), new THREE.MeshBasicMaterial({ map: ct, transparent: true, opacity: .14, depthWrite: false })); clouds.rotation.x = -Math.PI / 2; clouds.position.y = 600; R.add(clouds);
+    const y = (x, z) => Math.max(1, qH(x, z)), put = (o, x, z, dy = 0) => { o.position.set(x, y(x, z) + dy, z); R.add(o); return o; };
+    const spot = (info, x, z, obj, labelY, dy = 0) => { info.page = info.page || "qualdi-le-monde-physique"; R.spot(info, obj, x, y(x, z) + dy, z, labelY); return obj; };
+    const big = (t, sub, x, z, h) => { const s = textSprite(t, "#ffe6a0", 40); s.position.set(x, h, z); s.material.depthTest = false; R.add(s); if (sub) { const s2 = textSprite(sub, "#d8d0c0", 16); s2.position.set(x, h - 38, z); s2.material.depthTest = false; R.add(s2); } };
+    // ---- les forêts (instanciées, affichées près de la caméra) ----
+    { const cg = new THREE.ConeGeometry(1, 1, 7); cg.translate(0, .5, 0); const tg = new THREE.CylinderGeometry(.18, .22, 1, 5); tg.translate(0, .5, 0); const lm = std(0x1e4a24, 0, 0, { roughness: .85 }), bm = std(0x4a3222), CH = 400, cells = new Map(), mm = new THREE.Matrix4(), q0 = new THREE.Quaternion(), qr = new THREE.Quaternion();
+      for (let k = 0; k < 90000; k++) { const x = rr(-QEXT, QEXT), z = rr(-QEXT, QEXT); if (qSample(QW.m, x, z, 0) < 128) continue; const h = rr(7, 14), key = Math.floor(x / CH) + "," + Math.floor(z / CH); if (!cells.has(key)) cells.set(key, []); cells.get(key).push([x, qH(x, z), z, h]); }
+      const lods = []; for (const list of cells.values()) { const a = new THREE.InstancedMesh(cg, lm, list.length), b = new THREE.InstancedMesh(tg, bm, list.length);
+        list.forEach(([x, yy, z, h], i) => { qr.setFromAxisAngle(UPV, rr(0, 6)); mm.compose(new THREE.Vector3(x, yy + h * .25, z), qr, new THREE.Vector3(h * .32, h, h * .32)); a.setMatrixAt(i, mm); mm.compose(new THREE.Vector3(x, yy, z), q0, new THREE.Vector3(h * .5, h * .35, h * .5)); b.setMatrixAt(i, mm); });
+        [a, b].forEach(im => { im.computeBoundingSphere(); R.add(im); lods.push(im); }); }
+      dragons.push({ realm: "qualdi_monde", fn: t => { if ((t * 10 | 0) % 2) return; for (const im of lods) { const bs = im.boundingSphere; im.visible = camera.position.distanceTo(bs.center) - bs.radius < 1700; } ct.offset.x = t * .002; clouds.visible = camera.position.y > 900; } }); }
+    // ---- le Givre ----
+    { const [gx, gz] = [-150, -2600], shi = new THREE.Group(), cgeo = new THREE.ConeGeometry(260, 760, 48, 24), pp = cgeo.attributes.position;
+      for (let i = 0; i < pp.count; i++) { const f = 1 + (vnoise(pp.getX(i) * .02 + 3, pp.getZ(i) * .02 + pp.getY(i) * .01) - .5) * .35; pp.setX(i, pp.getX(i) * f); pp.setZ(i, pp.getZ(i) * f); } cgeo.computeVertexNormals();
+      const ice = new THREE.Mesh(cgeo, std(0xdfeaf8, 0x6a9ad0, .1, { roughness: .35, metalness: .1, map: texRep(TX.stone, 6, 10), bumpMap: texRep(TX.stone, 6, 10), bumpScale: 3 })); ice.position.y = 380; shi.add(ice);
+      spot({ name: "Le mont Shi", text: "La montagne de glace du Givre, haute de 71 864 mètres. Atteindre le continent est déjà une épreuve, car l'eau qui l'entoure est gelée ; gravir ensuite la montagne en est une autre." }, gx, gz, shi, 800, -20);
+      const pal = new THREE.Group(); for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2, t = tower(rr(26, 40), 3.2, 0xbfeaff, 0xe8f8ff, 0x9ae8ff, { win: 4 }); t.position.set(Math.cos(a) * 14, 0, Math.sin(a) * 14); pal.add(t); } pal.add(tower(60, 6, 0xbfeaff, 0xffffff, 0xbff4ff, { win: 8, ring: 0x9ae8ff })); pal.add(halo(0x9ae8ff, 160, .5).translateY(40));
+      R.spot({ name: "Le palais de glace d'Iris", page: "qualdi-iris-la-reine-des-drames", text: "Au sommet du mont Shi se dresse le palais de glace d'Iris, la seule habitante du Givre. Le palais n'a pas de nom : elle l'a bâti avec sa magie en 3105 pour vivre tranquille, pas pour régner." }, pal, gx, y(gx, gz) + 740, gz, 90);
+      big("LE GIVRE", "-147 °C · vents à 3 000 km/h", gx + 420, gz + 300, 420); R.motes(0xffffff, 1500, 1400, 1000, 30, 500, 3);
+      spot({ name: "La mer gelée", text: "L'eau qui entoure le Givre est gelée : atteindre le continent est déjà une épreuve." }, gx - 700, gz + 300, pinMarker(0xbfe8ff), 22);
+      const lost = new THREE.Group(); lost.add(pinMarker(0x8ab0d8)); spot({ name: "Les disparus", text: "Selon certaines légendes, des gens seraient parvenus jusqu'au palais, mais aucun n'est revenu vivant et leurs corps n'ont jamais été retrouvés." }, gx + 260, gz - 120, lost, 22); }
+    // ---- la Prairie et ses royaumes ----
+    big("LA PRAIRIE", "le plus grand continent · 12 742 km", 0, -300, 360);
+    { // Rokia : Gyokuza
+      const [x, z] = [780, -260], gy = new THREE.Group(); gy.add(city(260, { w: 90, d: 90 }, 6, 70, 0xc8ccd8, 0xffe0a0));
+      const wall = new THREE.Mesh(new THREE.TorusGeometry(75, 3.5, 6, 96), std(0x8a7a68, 0, 0, { map: texRep(TX.brick, 40, 1) })); wall.rotation.x = Math.PI / 2; wall.scale.z = 4; wall.position.y = 7; gy.add(wall);
+      const gate = new THREE.Group(); gate.add(tower(26, 4, 0x8a7a68, 0xb8202a, 0xffd890, { sides: 6 })); const g2 = tower(26, 4, 0x8a7a68, 0xb8202a, 0xffd890, { sides: 6 }); g2.position.x = 14; gate.add(g2); gate.position.set(-7, 0, 75); gy.add(gate);
+      const palace = new THREE.Group(); palace.add(temple(34, 26, 18, 0xf4ece0, 0xb8202a, 0xffd070)); for (const [px, pz] of [[-22, -16], [22, -16], [-22, 16], [22, 16]]) { const t = tower(46, 4, 0xf4ece0, 0xb8202a, 0xffd070, { win: 6 }); t.position.set(px, 0, pz); palace.add(t); } palace.add(flag(0xb8202a, 60)); gy.add(palace);
+      for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2 + .2, poor = city(70, { w: 60, d: 60 }, 1.5, 5, 0x6a6458, 0xffb060); poor.position.set(Math.cos(a) * 160, 0, Math.sin(a) * 160); gy.add(poor); }
+      spot({ name: "Gyokuza", page: "qualdi-rokia", text: "La capitale de Rokia, qui abrite 47 % de la population du royaume, soit environ 1,88 milliard d'habitants. C'est probablement la capitale la plus luxueuse et la plus chère du monde.\n\nLe centre ne contient que de grands bâtiments. Un gigantesque mur le sépare des quartiers pauvres, très loin du centre, avec une seule grande porte surveillée que seuls les riches peuvent franchir.\n\nAu milieu se dresse le Grand Palais Impérial de l'Impératrice, le palais d'Eien." }, x, z, gy, 120);
+      big("ROKIA", "12 % de la Prairie · 4 milliards d'habitants", x, z - 260, 260);
+      const port = new THREE.Group(); for (let k = 0; k < 340; k++) { const s = ship(rr(10, 22), [0x5a606a, 0x4a4e58, 0x6a707a][k % 3]); s.position.set(rr(-260, 260), 0, rr(-180, 180)); s.rotation.y = rr(-.3, .3); port.add(s); }
+      const dama = ship(240, 0x1a1a1e); dama.position.set(0, 0, 220); port.add(dama); port.add(textSprite("Dama Negra", "#e6c46a", 12).translateY(50).translateZ(220));
+      spot({ name: "La Royal Demolition", page: "qualdi-rokia", text: "La meilleure flotte du monde, la flotte de Rokia : elle n'a jamais perdu une bataille navale et elle est redoutée depuis des générations. 300 000 navires en service, dont 50 000 porte-avions et 50 000 sous-marins, et 100 000 en réserve.\n\nSon vaisseau amiral est la Dama Negra, un porte-avions immense qui vaut au moins 50 000 navires et transporte une flotte entière à son bord. Son capitaine est Jospin Azaltaïr." }, 1500, -160, port, 70, -1); }
+    { // Inori : Seichi
+      const [x, z] = [-300, -760], se = new THREE.Group(); se.add(city(520, { w: 150, d: 150 }, 4, 16, 0xf0e8d8, 0xffe0a0));
+      const tm = new THREE.Group(); tm.add(temple(40, 30, 26, 0xfaf4e4, 0xe6c46a, 0xfff0b0)); const sp = tower(70, 5, 0xfaf4e4, 0xe6c46a, 0xfff0b0, { win: 8, ring: 0xffe08a }); tm.add(sp); tm.add(halo(0xffe8a0, 200, .5).translateY(60)); se.add(tm);
+      spot({ name: "Seichi", page: "qualdi-inori", text: "La capitale d'Inori et la plus grande ville du monde : 5 milliards d'habitants. Elle mêle modernité et sainteté : on y trouve de grands immeubles, mais aucun bâtiment ne peut dépasser 100 mètres, car monter trop haut serait voler la place de Merlin dans le ciel." }, x, z, se, 60);
+      R.spot({ name: "Le Saint Temple de Merlin", page: "qualdi-inori", text: "L'immense palais à la gloire de Merlin où vit Roxanna, la Grande Prêtresse. Il mesure 150 mètres de haut, grâce à une autorisation exceptionnelle, pour prouver que le sanctuaire de Merlin est plus haut que tout." }, new THREE.Group(), x, y(x, z) + 90, z, 0);
+      big("INORI", "1 % de la Prairie · 15 milliards d'habitants", x, z - 170, 220); }
+    { // Kage : Yoru, les 5 palais, la base Az-FK2
+      const [x, z] = [-620, -90], yo = new THREE.Group(); yo.add(city(160, { w: 34, d: 34 }, 10, 60, 0x2a2a3a, 0xc080ff)); const out = city(260, { w: 80, d: 80 }, 2, 10, 0x6a6a7a, 0xffd890); yo.add(out);
+      for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2, pl = new THREE.Group(); pl.add(temple(10, 8, 7, 0x2a2438, 0x6a2aa0, 0xc080ff)); pl.position.set(Math.cos(a) * 26, 0, Math.sin(a) * 26); yo.add(pl); }
+      spot({ name: "Yoru", page: "qualdi-kage", text: "La capitale de Kage, une grande ville d'environ 300 millions d'habitants. Au centre, des milliers de bâtiments gigantesques et une ambiance financière et aisée ; aux alentours, plutôt la classe moyenne.\n\nShadow y a fait construire 5 palais identiques et change de palais tous les 3 jours : seuls ses gardes les plus proches et le Commandant impérial de l'ombre savent dans lequel il se trouve." }, x, z, yo, 80);
+      const az = starFort(26, 9, 0x3a3a48); az.add(halo(0xc080ff, 50, .3).translateY(20)); spot({ name: "La base Az-FK2", page: "qualdi-kage", text: "La plus grande et la plus puissante base militaire de Kage, une forteresse imprenable : les plus grands systèmes de sécurité, les meilleurs soldats du royaume et une surveillance totale. Elle garde une Ghratishinsdyezadebardgien et tous les prototypes militaires les plus importants. Son emplacement exact n'est pas précisé." }, x + 90, z + 40, az, 40);
+      big("KAGE", "0,1 % de la Prairie · 573 millions d'habitants", x, z - 120, 200); }
+    { // Toride : le fort Kokkyō et l'Organisation des primes
+      const [x, z] = [-930, 760], fk = starFort(115, 26, 0x7a8090); fk.add(city(300, { w: 120, d: 120 }, 2, 9, 0x8a8e98, 0xffd890)); fk.add(flag(0x8a9aaa, 70));
+      spot({ name: "Le fort Kokkyō", page: "qualdi-toride", text: "La capitale de Toride, construite sur la frontière avec l'Anarchie. C'est le bâtiment le plus solide du monde et le plus grand fort du monde : il fait quatre fois la taille de Yoru. Presque toute la population de Toride vit dans ses murailles, et il est gardé jour et nuit par l'Unité Beta 86." }, x, z, fk, 110);
+      const op = new THREE.Group(); op.add(temple(16, 12, 10, 0xf4f4f0, 0x3a6a9a, 0xffffff)); const sg = textSprite("PRIMES", "#e6c46a", 6); sg.position.y = 26; op.add(sg);
+      spot({ name: "L'Organisation des primes", page: "qualdi-les-primes", text: "Une organisation à but non lucratif, fondée en 9000 et politiquement neutre. Elle enregistre les primes, garde l'argent dans un endroit spécial et le verse à celui qui capture la cible. Elle se trouve à Toride, à la frontière de l'Anarchie, là où sont les criminels, et c'est chez elle que se tiennent les réunions diplomatiques. Sa place exacte à Toride n'est pas précisée." }, x + 170, z - 120, op, 34);
+      for (let k = 0; k < 6; k++) { const v = smallTown(8, [0x9a9ea8, 0xb0a890], 0x4a5a7a, 10); put(v, x + rr(-260, 200), z + rr(-220, 200)); }
+      big("TORIDE", "5 % de la Prairie · la frontière de l'Anarchie", x, z - 200, 230); }
+    { const sn = new THREE.Group(), m = new THREE.Mesh(new THREE.ConeGeometry(160, 300, 40, 12), std(0x2a2026, 0x8a2a20, .15, { map: texRep(TX.stone, 6, 6), bumpMap: texRep(TX.stone, 6, 6), bumpScale: 3 })); m.position.y = 150; sn.add(m);
+      const scar = new THREE.Mesh(new THREE.TorusGeometry(170, 6, 8, 80), glow(0xff8040, .7)); scar.rotation.x = Math.PI / 2; scar.position.y = 6; sn.add(scar);
+      spot({ name: "Shisha no yama", page: "qualdi-les-grands-affrontements", text: "La montagne née du duel entre Eien et Crimson en 2073. Shisha no yama est son nom officiel. Son emplacement exact dans la Prairie n'est pas précisé." }, 240, 420, sn, 320); }
+    { const wl = pinMarker(0x9aff9a); spot({ name: "Les terres sauvages", page: "qualdi-frontieres-et-diplomatie", text: "Les royaumes n'occupent qu'environ 18 % de la Prairie. Les 82 % restants sont des terres sauvages, surtout des plaines, des montagnes et des forêts. Elles n'abritent qu'environ 3 millions d'habitants et 100 mages.\n\nElles sont couvertes par les frontières psychologiques des royaumes, tracées en pointillés sur les cartes : les lois du royaume s'y appliquent, mais il est interdit d'y construire quoi que ce soit." }, 300, -800, wl, 24); }
+    { // le Sylphagore, dans une forêt ancienne
+      const sy = new THREE.Group(), bark = std(0x5a5048, 0, 0, { map: texRep(TX.stone, 2, 4), bumpMap: texRep(TX.stone, 2, 4), bumpScale: 3 }); const body = new THREE.Mesh(new THREE.CylinderGeometry(4, 6, 22, 10), bark); body.position.y = 26; sy.add(body);
+      for (const s of [-1, 1]) { const leg = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 3, 16, 8), bark); leg.position.set(s * 3.5, 8, 0); sy.add(leg); const arm = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2.4, 18, 8), bark); arm.position.set(s * 8, 26, 0); arm.rotation.z = s * .5; sy.add(arm); }
+      const head = new THREE.Mesh(new THREE.DodecahedronGeometry(4, 1), bark); head.position.y = 40; sy.add(head); for (let k = 0; k < 9; k++) { const br = new THREE.Mesh(new THREE.ConeGeometry(.8, 10, 5), bark); br.position.set(rr(-5, 5), 46, rr(-3, 3)); br.rotation.set(rr(-.6, .6), 0, rr(-.6, .6)); sy.add(br); }
+      for (let k = 0; k < 6; k++) { const lf = new THREE.Mesh(new THREE.IcosahedronGeometry(rr(4, 7), 1), std(0x3a6a2a)); lf.position.set(rr(-8, 8), rr(48, 56), rr(-6, 6)); sy.add(lf); } sy.add(halo(0xbfffd0, 90, .35).translateY(10));
+      spot({ name: "Le Sylphagore", page: "qualdi-les-creatures", text: "Un colosse de chêne pétrifié qui vit dans les forêts anciennes. Il commande la flore et répand une brume apaisante et guérisseuse. Il est placé ici dans une forêt de la Prairie, à titre d'exemple." }, -150, 250, sy, 64); }
+    // ---- l'Anarchie ----
+    { const [x, z] = [-1550, 1250]; big("L'ANARCHIE", "la République banditiste", x, z - 300, 300);
+      const ak = new THREE.Group(); for (let k = 0; k < 60; k++) { const t2 = tent([0x5a3a2a, 0x3a2a1a, 0x7a2a1a, 0x8a6a40][k % 4]); t2.scale.setScalar(rr(2, 3.4)); t2.position.set(rr(-40, 40), 0, rr(-40, 40)); ak.add(t2); }
+      for (let k = 0; k < 20; k++) { const h = new THREE.Mesh(new THREE.BoxGeometry(rr(4, 7), rr(3, 5), rr(4, 7)), std(0x8a6a48, 0, 0, { map: texRep(TX.stone, 1, 1) })); h.position.set(rr(-45, 45), 2, rr(-45, 45)); ak.add(h); }
+      const hatch = new THREE.Mesh(new THREE.CylinderGeometry(5, 5, 1.2, 20), std(0x2a2a2a, 0xff3020, .3, { metalness: .8 })); hatch.position.y = .6; ak.add(hatch);
+      spot({ name: "Akasuna", page: "qualdi-crimson", text: "Une ville du désert de l'Anarchie, pas très grande et pas luxueuse du tout : des cabanes, des tentes et même de petits commerces. Sous terre se trouve le Refuge, d'où le clan Chimamire dirige ses opérations. Son emplacement exact dans l'Anarchie n'est pas précisé." }, x + 150, z + 50, ak, 30);
+      const sandstorm = R.motes(0xe0b878, 3000, 1400, 1400, 4, 200, 4, 6); sandstorm.position.set(x, 0, z);
+      const naja = new THREE.Group(), seg = []; for (let k = 0; k < 18; k++) { const s = new THREE.Mesh(new THREE.DodecahedronGeometry(6 - k * .25, 0), std(0x4a3a5a, 0x8a6aff, .3, { map: texRep(TX.stone, 1, 1) })); naja.add(s); seg.push(s); }
+      dragons.push({ realm: "qualdi_monde", fn: t => seg.forEach((s, k) => { const a = t * .3 - k * .12; s.position.set(Math.cos(a) * 60, 30 + Math.sin(t + k * .5) * 6, Math.sin(a) * 60); }) });
+      spot({ name: "L'Aérolithe-Naja", page: "qualdi-les-creatures", text: "Un serpent de roche spatiale, maître de la gravité, qui vit dans les tempêtes de sable de l'Anarchie." }, x - 200, z + 150, naja, 50); }
+    // ---- le Terrain de jeu du Diable ----
+    { const [x, z] = [1750, 1450]; big("LE TERRAIN DE JEU DU DIABLE", "aucun humain n'y vit", x, z - 280, 300);
+      const vol = new THREE.Group(); for (let k = 0; k < 9; k++) { const h = rr(60, 160), v = new THREE.Group(); const c = new THREE.Mesh(new THREE.CylinderGeometry(h * .12, h * .6, h, 24, 4, true), std(0x1a0c0a, 0x3a0805, .4, { map: texRep(TX.stone, 3, 2), bumpMap: texRep(TX.stone, 3, 2), bumpScale: 3 })); c.position.y = h / 2; v.add(c);
+        const l = new THREE.Mesh(new THREE.CircleGeometry(h * .12, 20), glow(0xff5a14)); l.rotation.x = -Math.PI / 2; l.position.y = h; v.add(l); v.add(fireSprite(0xff5010, h * .6).translateY(h + 10)); const a = rr(0, 6.28), d = rr(0, 320); v.position.set(Math.cos(a) * d, 0, Math.sin(a) * d); vol.add(v); }
+      spot({ name: "Les volcans", text: "Un continent entièrement volcanique, entouré de volcans sous-marins. Aucun humain n'y vit, seulement des créatures, dont les phénix et des oiseaux résistants à la chaleur." }, x, z, vol, 200);
+      const ph = new THREE.Group(); for (let k = 0; k < 10; k++) { const b = new THREE.Group(); b.add(halo(0xff8a20, 30, .9)); for (const s of [-1, 1]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(16, 5), new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: .8, side: THREE.DoubleSide })); w.position.x = s * 8; w.userData.flap = s; animated.push(w); b.add(w); }
+        b.userData.orb = { a: k / 10 * 6.28, r: rr(80, 200), y: rr(180, 260), sp: rr(.15, .3) }; animated.push(b); ph.add(b); }
+      spot({ name: "Les phénix", page: "qualdi-les-creatures", text: "Le Phénix vit sur le Terrain de jeu du Diable. C'est l'une des créatures les plus chères du monde : ses plumes valent une fortune, mais elles sont rares, difficiles à aller chercher et à vendre. Elles sont attirées par la chaleur, ne survivent ni à l'humidité ni au froid, et évitent l'eau." }, x, z, ph, 0);
+      { const lbl = ph.children[ph.children.length - 1]; ph.children[0].add(lbl); lbl.position.set(0, 20, 0); }
+      R.motes(0xff7030, 1200, 900, 900, 10, 260, 3).position.set(x, 0, z); }
+    // ---- l'océan de Merlin et le continent englouti ----
+    { big("L'OCÉAN DE MERLIN", "creusé par le séisme de sa naissance", 400, 2050, 200);
+      const om = pinMarker(0x6ab0ff); spot({ name: "L'océan de Merlin", page: "qualdi-merlin", text: "L'océan de Merlin a été creusé par le séisme de sa naissance, des millions d'années avant l'an 0, là où se dressaient des montagnes." }, 400, 2150, om, 22);
+      const sunk = new THREE.Group(); for (let k = 0; k < 50; k++) { const c = column(rr(10, 30), 1.8, 0x6a7a8a, true); c.position.set(rr(-200, 200), -14, rr(-160, 160)); c.rotation.z = rr(-.4, .4); sunk.add(c); } for (let k = 0; k < 16; k++) { const t2 = tower(rr(20, 40), 4, 0x5a6a7a, 0x4a5a6a, 0x6ad0ff, { win: 3 }); t2.position.set(rr(-200, 200), -18, rr(-160, 160)); t2.rotation.z = rr(-.3, .3); sunk.add(t2); }
+      spot({ name: "Le continent englouti", page: "qualdi-tamashi", text: "Le continent englouti par la naissance de Tamashï, en l'an 0 : un tsunami de deux cents mètres a noyé un continent entier et fait monter le niveau de la mer de dix centimètres. Il a disparu depuis longtemps. Son emplacement exact n'est pas précisé." }, -150, 2500, sunk, 40, -1);
+      const lev = new THREE.Group(), lb = new THREE.Mesh(new THREE.CapsuleGeometry(8, 50, 8, 16), std(0x2a3a5a, 0x2a6aa0, .2)); lb.rotation.x = Math.PI / 2; lev.add(lb); const sh = new THREE.Mesh(new THREE.TorusGeometry(10, 5, 12, 40, Math.PI * 1.6), std(0xe8d8b0, 0x8a6a30, .2, { metalness: .3 })); sh.position.set(0, 10, -6); sh.rotation.y = Math.PI / 2; lev.add(sh);
+      const tail = new THREE.Mesh(new THREE.ConeGeometry(10, 12, 3), std(0x2a3a5a)); tail.rotation.x = -Math.PI / 2; tail.scale.y = .3; tail.position.z = -38; lev.add(tail);
+      dragons.push({ realm: "qualdi_monde", fn: t => { const a = t * .05; lev.position.set(500 + Math.cos(a) * 380, -2 + Math.sin(t * .6) * 3, 2100 + Math.sin(a) * 300); lev.rotation.y = -a; } });
+      spot({ name: "Le Léviathan-Nautile", page: "qualdi-les-creatures", text: "Un cétacé des abysses, maître des courants, protecteur des navires en détresse." }, 800, 2100, lev, 30, -1);
+      const drk = makeDragon({ len: 34, col: 0xe8eef4, belly: 0xffffff, back: 0x8a9ab0, emi: 0x6ad0ff, ei: .2, eye: 0x9ae8ff, wing: 0xbfefff, wingE: 0x6ae0ff, wingEI: 1.2, wingOp: .7, horn: 0xdfe8f0, flying: true, spikes: 18, segs: 50, radial: 14, flap: { base: .2, amp: .6, sp: 2.4, sweep: .3, ph: 0 } });
+      drk.scale.setScalar(1.4); dragons.push({ realm: "qualdi_monde", D: drk.userData.drag, fn: t => { const a = t * .08; drk.position.set(1250 + Math.cos(a) * 260, 90 + Math.sin(t) * 6, 300 + Math.sin(a) * 200); drk.lookAt(1250 + Math.cos(a + .05) * 260, 90, 300 + Math.sin(a + .05) * 200); drk.rotateZ(-.3); flapDragon(drk.userData.drag, t); } });
+      spot({ name: "Le Drakonix", page: "qualdi-les-creatures", text: "Un léopard des neiges couvert d'écailles, aux ailes lumineuses et à la tête de dragon. Il maîtrise l'électricité et le magnétisme, et guide les marins au cœur pur." }, 1250, 300, drk, 0); { const lbl = drk.children[drk.children.length - 1]; drk.userData.drag.head.add(lbl); lbl.position.set(0, 3, 0); } }
+  } };
+
 /* ================= Interface ================= */
 const panel = document.getElementById("panel"), pbody = document.getElementById("pbody");
 let selPart = null, flyAnim = null, curRealm = null, tour = null, powerMode = false, dayCycle = false;
@@ -1692,7 +1823,7 @@ function stopTour() { if (!tour) return; clearTimeout(tour.timer); tour = null; 
 /* -------- l'ambiance sonore -------- */
 const sound = (() => { let ctx, g, o1, o2, f, lfo, on = false; const MOOD = { home: [55, 400], p1: [41, 260], p2: [98, 900], p3: [73, 700], p4: [46, 300], p5: [110, 1200],
   q_givre: [131, 1600], q_prairie: [98, 1000], q_diable: [44, 380], q_anarchie: [62, 500], q_traces: [82, 600], paradis: [147, 2200], enfer: [37, 280], purgatoire: [65, 500],
-  palais: [55, 900], ocean: [87, 700], planetes: [49, 600], territoires: [58, 500], dimensions: [33, 420], sanctuaire: [92, 1400], terre: [110, 1800] }; let cur = "home";
+  palais: [55, 900], ocean: [87, 700], planetes: [49, 600], territoires: [58, 500], dimensions: [33, 420], sanctuaire: [92, 1400], terre: [110, 1800], qualdi_monde: [98, 1600] }; let cur = "home";
   function init() { ctx = new (window.AudioContext || window.webkitAudioContext)(); g = ctx.createGain(); g.gain.value = 0; f = ctx.createBiquadFilter(); f.type = "lowpass"; f.Q.value = 6;
     o1 = ctx.createOscillator(); o1.type = "sawtooth"; o2 = ctx.createOscillator(); o2.type = "triangle"; lfo = ctx.createOscillator(); lfo.frequency.value = .08; const lg = ctx.createGain(); lg.gain.value = 180;
     lfo.connect(lg); lg.connect(f.frequency); o1.connect(f); o2.connect(f); f.connect(g); g.connect(ctx.destination); o1.start(); o2.start(); lfo.start(); }
@@ -1774,7 +1905,7 @@ buildIndex(); window.__dbg = { camera, controls, renderer, scene, get realm() { 
 { const missing = Object.keys(PAGES).filter(k => !BYPAGE[k] && !OVERVIEW[k] && !Object.values(REALMS).some(d => d.page === k)); console.log(`[carte] ${Object.keys(PAGES).length - missing.length}/${Object.keys(PAGES).length} pages sur la carte`, missing); }
 function readHash() { const h = decodeURIComponent(location.hash.slice(1)); if (!h) return; if (h.startsWith("realm:")) return enterRealm(h.slice(6)); goPage(h); }
 addEventListener("hashchange", readHash); setTimeout(readHash, 300);
-console.log("[carte] prête en " + (performance.now() | 0) + " ms"); setTimeout(() => loadEarth().catch(() => {}), 5000); const ld = document.getElementById("loading"); ld.style.opacity = 0; setTimeout(() => ld.remove(), 700);
+console.log("[carte] prête en " + (performance.now() | 0) + " ms"); setTimeout(() => loadEarth().catch(() => {}), 5000); setTimeout(() => loadQualdi().catch(() => {}), 9000); const ld = document.getElementById("loading"); ld.style.opacity = 0; setTimeout(() => ld.remove(), 700);
 </script>
 </body>
 </html>
