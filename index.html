@@ -298,7 +298,7 @@ figure.portrait img{display:block;width:100%;height:auto;border-radius:14px;bord
 .cards a.pcard span{padding:10px 14px}
 .cards:has(.pcard){grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
 .cards a.pcard span{font-size:15px}
-.map3d{display:inline-block;margin:4px 0 22px;font-family:var(--ui);letter-spacing:.12em;text-transform:uppercase;font-size:14px;color:#120e06;background:var(--accent);padding:11px 18px;border-radius:999px;text-decoration:none}.map3d:hover{filter:brightness(1.1)}
+.map3d{display:inline-block;margin:4px 0 22px;font-family:var(--ui);letter-spacing:.12em;text-transform:uppercase;font-size:14px;color:#120e06;background:var(--accent);padding:11px 18px;border-radius:999px;text-decoration:none}.map3d:hover{filter:brightness(1.1)}.onmap{display:inline-block;margin:2px 0 16px;font-family:var(--ui);letter-spacing:.1em;text-transform:uppercase;font-size:12px;color:var(--accent);border:1px solid var(--accent);padding:6px 13px;border-radius:999px;text-decoration:none}.onmap:hover{background:var(--accent);color:#120e06}
 figure.carte{margin:8px 0 30px;padding:0}figure.carte img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);box-shadow:0 20px 60px -20px rgba(0,0,0,.7)}figure.carte figcaption{font-family:var(--ui);font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.6;text-align:center;margin-top:10px}
 figure.portrait figcaption{font-family:var(--ui);font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.6;text-align:center;margin-top:8px}
 .notice{margin-top:28px;padding:14px 18px;border:1px solid var(--line);border-left:3px solid var(--accent-2);border-radius:10px;font-size:15px;line-height:1.55;opacity:.9;max-width:760px}
@@ -537,7 +537,7 @@ a.lockcard{grid-column:1/-1}
                                 : `<a href="#${s.id}">${esc(s.title)}</a>`).join("") + `</div></section>`).join("");
     app.innerHTML = `<div class="shell">${sideHTML(u)}<article class="read over"><div class="inner">
       <div class="crumb">${esc(d.kicker)}</div><h1>${esc(d.name)}</h1>
-      <p class="tag">${esc(d.tagline)}</p>${u === "realite" ? `<a class="map3d" href="carte.html">🌌 Explorer la carte 3D de la réalité →</a>` : ""}${d.part ? `<aside class="notice age"><b>Réalité</b> ${esc(d.part)} <a href="#realite">La Réalité →</a></aside>` : ""}${u === "codex" ? `<aside class="notice age"><b>${T("age_b")}</b> ${T("age_t")}</aside><aside class="notice"><b>${T("warn_b")}</b> ${T("warn_t")}</aside>` : u === "dieux" ? `<aside class="notice"><b>${T("warn_b")}</b> ${T("warn_d")}</aside>` : ""}<div class="facts">${facts}</div>${u === "codex" && d.quiz ? `<a class="quizcard" href="#codex-quiz"><b>${T("quiz_b")}</b><span>${T("quiz_t", { n: d.quiz.length })}${d.quiz === ORIGQ ? T("quiz_fr") : ""}</span></a>` : ""}${groups}</div></article></div>`;
+      <p class="tag">${esc(d.tagline)}</p>${u === "realite" ? `<a class="map3d" href="carte.html">🌌 Explorer la carte 3D de la réalité →</a>` : ["qualdi", "codex", "dieux"].includes(u) ? `<a class="onmap" href="carte.html#${u}">🌌 Voir sur la carte 3D</a>` : ""}${d.part ? `<aside class="notice age"><b>Réalité</b> ${esc(d.part)} <a href="#realite">La Réalité →</a></aside>` : ""}${u === "codex" ? `<aside class="notice age"><b>${T("age_b")}</b> ${T("age_t")}</aside><aside class="notice"><b>${T("warn_b")}</b> ${T("warn_t")}</aside>` : u === "dieux" ? `<aside class="notice"><b>${T("warn_b")}</b> ${T("warn_d")}</aside>` : ""}<div class="facts">${facts}</div>${u === "codex" && d.quiz ? `<a class="quizcard" href="#codex-quiz"><b>${T("quiz_b")}</b><span>${T("quiz_t", { n: d.quiz.length })}${d.quiz === ORIGQ ? T("quiz_fr") : ""}</span></a>` : ""}${groups}</div></article></div>`;
     addComments(u, T("com_on") + " " + d.name);
     wireSide(u, u);
   }
@@ -585,6 +585,7 @@ a.lockcard{grid-column:1/-1}
     if (first) setTimeout(() => first.scrollIntoView({ block: "center" }), 30);
   }
 
+  function onMap(u, id) { return u === "realite" || u === "dieux" || (u === "qualdi" && !/^qualdi-t\d/.test(id)) || (u === "codex" && /^codex-(chapitre|bonus)/.test(id)); }
   function renderSection(u, id) {
     const d = DATA[u];
     const flat = index[u];
@@ -596,7 +597,7 @@ a.lockcard{grid-column:1/-1}
     document.title = s.title + " · " + d.name;
     store.set("last-" + u, id);
     app.innerHTML = `<div class="shell">${sideHTML(u)}<article class="read"><div class="inner">
-      <div class="crumb">${esc(d.name)} · ${s.gref.id ? `<a href="#${s.gref.id}">${esc(s.group)}</a>` : esc(s.group)}</div><h1${/\S{40,}/.test(s.title) ? ' class="long"' : ""}>${esc(s.title)}</h1>
+      <div class="crumb">${esc(d.name)} · ${s.gref.id ? `<a href="#${s.gref.id}">${esc(s.group)}</a>` : esc(s.group)}</div><h1${/\S{40,}/.test(s.title) ? ' class="long"' : ""}>${esc(s.title)}</h1>${onMap(u, s.id) ? `<a class="onmap" href="carte.html#${s.id}">🌌 Voir sur la carte 3D</a>` : ""}
       <div class="content">${LANG !== "fr" ? `<p class="trnote">${esc(s.tr ? T("orig") : T("untr"))}</p>` : ""}${s.html}</div>
       <nav class="pager" aria-label="Pages voisines">
         ${prev ? `<a class="prev" href="#${prev.id}"><small>${T("prev")}</small><span>${esc(prev.title)}</span></a>` : ""}
