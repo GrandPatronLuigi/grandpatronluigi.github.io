@@ -131,6 +131,15 @@ main { position: relative; z-index: 1; }
 .world:hover { border-color: var(--w-acc); }
 .world .big { position: absolute; right: -10px; bottom: -40px; font-family: var(--w-font); font-size: 180px; line-height: 1; opacity: .08; pointer-events: none; }
 
+.cats { display: grid; grid-template-columns: minmax(0, 3fr) minmax(260px, 1fr); gap: 28px; align-items: start; }
+@media (max-width: 980px) { .cats { grid-template-columns: 1fr; } }
+.mapcard { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; min-height: 420px; padding: 26px; border-radius: 18px; text-decoration: none; color: #eeeaf6; overflow: hidden;
+  border: 1px solid rgba(230,196,106,.45); background: linear-gradient(rgba(6,5,12,.15), rgba(6,5,12,.88)), center/cover url(img/realite.webp); box-shadow: 0 20px 60px -25px rgba(0,0,0,.8); transition: transform .3s ease, box-shadow .3s ease; }
+.mapcard:hover { transform: translateY(-4px); box-shadow: 0 30px 70px -25px rgba(230,196,106,.35); }
+.mapcard .k { position: absolute; top: 20px; right: 22px; font-family: "Cinzel", serif; font-size: 56px; color: rgba(230,196,106,.85); text-shadow: 0 0 24px rgba(230,196,106,.6); }
+.mapcard h3 { margin: 0; font-family: "Cinzel", serif; font-weight: 500; font-size: 28px; line-height: 1.15; }
+.mapcard .go { font-family: var(--ui); letter-spacing: .14em; text-transform: uppercase; font-size: 13px; color: #e6c46a; }
+@media (max-width: 980px) { .mapcard { min-height: 260px; } }
 .cat { display: grid; gap: 14px; }
 .cat > h2 { font-family: var(--ui); font-weight: 600; font-size: 15px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .cat > p { color: var(--muted); margin: 0; }
@@ -461,11 +470,14 @@ a.lockcard{grid-column:1/-1}
         <p>${esc(d.tagline)}</p>
         <span class="go">${T("open")}</span></a>`;
     };
+    const MAPT = {fr:["La carte","Toute la réalité en 3D : ses cinq parties, leurs lieux et leurs structures, à explorer d'un clic.","Carte 3D de la Réalité","Explorer la carte"],en:["The map","All of reality in 3D: its five parts, their places and structures, to explore in a click.","3D Map of Reality","Explore the map"],es:["El mapa","Toda la realidad en 3D: sus cinco partes, sus lugares y estructuras, para explorar con un clic.","Mapa 3D de la Realidad","Explorar el mapa"],it:["La mappa","Tutta la realtà in 3D: le sue cinque parti, i luoghi e le strutture, da esplorare con un clic.","Mappa 3D della Realtà","Esplora la mappa"],de:["Die Karte","Die ganze Realität in 3D: ihre fünf Teile, Orte und Bauwerke, mit einem Klick zu erkunden.","3D-Karte der Realität","Karte erkunden"],ru:["Карта","Вся реальность в 3D: пять частей, их места и строения — исследуй одним кликом.","3D-карта реальности","Открыть карту"]};
     app.innerHTML = `<section class="home">
       <h1>${T("title")}</h1>
       <p>${T("home_p")}</p>
-      <section class="cat"><h2>${T("my_univ")}</h2><p>${T("univ_p")}</p>
+      <div class="cats"><section class="cat"><h2>${T("my_univ")}</h2><p>${T("univ_p")}</p>
       <div class="worlds">${DATA.order.map(card).join("")}</div></section>
+      <section class="cat mapcat">${(() => { const m = (MAPT[LANG] || MAPT.fr); return `<h2>${m[0]}</h2><p>${m[1]}</p>
+        <a class="mapcard" href="carte.html"><span class="k">3D</span><h3>${m[2]}</h3><span class="go">${m[3]} →</span></a>`; })()}</section></div>
       <section class="cat"><h2>${T("other")}</h2><div class="soon">${T("soon")}</div></section>
       <p class="foot">${T("foot")}</p></section>`;
     addComments("livre-d-or", T("guestbook"));
