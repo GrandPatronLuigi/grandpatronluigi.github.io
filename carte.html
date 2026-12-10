@@ -401,6 +401,166 @@ function poi(pid, info, obj, x, y, z, labelY) { info.part = P[pid]; place(pid, o
   motes(0x9ac8ff, 300, P[pid].group.position.x, 0, BW, BD, 2, 60, 1.2);
 }
 
+
+/* ================= Décors supplémentaires ================= */
+function tube(points, r, mat) { const c = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p))); return new THREE.Mesh(new THREE.TubeGeometry(c, 80, r, 6, false), mat); }
+function falls(pid, color, n, speed) { // cascades qui tombent du bord des continents
+  const g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), meta = [];
+  for (let i = 0; i < n; i++) { const side = rnd() < .5 ? -1 : 1, onX = rnd() < .35; const x = onX ? side * (BW / 2 - .5) : rr(-BW / 2, BW / 2), z = onX ? rr(-BD / 2, BD / 2) : side * (BD / 2 - .5);
+    meta.push({ x, z, v: rr(.4, 1) * speed }); p.set([x, rr(-90, 0), z], i * 3); }
+  g.setAttribute("position", new THREE.BufferAttribute(p, 3));
+  const pts = new THREE.Points(g, new THREE.PointsMaterial({ color, size: 1.6, map: SOFT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  pts.userData.fall = meta; P[pid].group.add(pts); animated.push(pts); }
+function instTrees(pid, n, area, leaf, trunk, avoid = () => false, hk = 1) {
+  const cg = new THREE.ConeGeometry(1, 1, 6); cg.translate(0, .5, 0); const im = new THREE.InstancedMesh(cg, std(leaf), n), m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), v = new THREE.Vector3(); let k = 0;
+  for (let i = 0; i < n * 3 && k < n; i++) { const x = rr(area.x0, area.x1), z = rr(area.z0, area.z1); if (avoid(x, z)) continue; const h = rr(3, 8) * hk; v.set(x, 1.2, z); s.set(h * .32, h, h * .32); m.compose(v, q, s); im.setMatrixAt(k++, m); }
+  im.count = k; P[pid].group.add(im); return im; }
+function mountains(pid, n, z0, z1, col, snow) { const g = new THREE.Group();
+  for (let i = 0; i < n; i++) { const h = rr(14, 34), r = h * rr(.5, .8), x = rr(-BW / 2 + r * .6, BW / 2 - r * .6), z = rr(z0, z1);
+    const mnt = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), std(col)); mnt.position.set(x, h / 2, z); mnt.rotation.y = rr(0, 3); g.add(mnt);
+    if (snow) { const cap = new THREE.Mesh(new THREE.ConeGeometry(r * .32, h * .32, 7), std(snow, snow, .15)); cap.position.set(x, h - h * .16 + .05, z); cap.rotation.y = mnt.rotation.y; g.add(cap); } }
+  P[pid].group.add(g); return g; }
+function flag(col, h = 9) { const g = new THREE.Group(); const pole = new THREE.Mesh(new THREE.CylinderGeometry(.12, .12, h, 6), std(0x2a2030)); pole.position.y = h / 2; g.add(pole);
+  const cloth = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 2, 8, 2), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: .35, side: THREE.DoubleSide, flatShading: true })); cloth.position.set(1.6, h - 1.2, 0); g.add(cloth);
+  cloth.userData.wave = { base: cloth.geometry.attributes.position.array.slice() }; animated.push(cloth); return g; }
+function fireSprite(col, s) { const f = halo(col, s, .9); f.userData.flicker = { s, ph: rr(0, 6) }; animated.push(f); return f; }
+
+/* -------- ambiance globale -------- */
+{ // des anneaux d'or géants autour de toute la réalité
+  for (let k = 0; k < 3; k++) { const ring = new THREE.Mesh(new THREE.TorusGeometry(170 + k * 22, .45, 6, 220), glow(k === 1 ? 0xb89aff : 0xe6c46a, .55)); ring.rotation.x = Math.PI / 2 + rr(-.12, .12); ring.rotation.y = rr(-.1, .1); ring.position.y = -10 + k * 6;
+    ring.userData.spin = (k % 2 ? -1 : 1) * .0006; scene.add(ring); animated.push(ring);
+    for (let r = 0; r < 14; r++) { const a = r / 14 * Math.PI * 2, rune = new THREE.Mesh(new THREE.OctahedronGeometry(1.6, 0), glow(0xffe2a0)); rune.position.set(Math.cos(a) * (170 + k * 22), 0, Math.sin(a) * (170 + k * 22)); ring.add(rune); } }
+  // une mer de nuages sous la réalité
+  for (let i = 0; i < 60; i++) { const c = halo(i % 3 ? 0x6a5a9a : 0x8a6a6a, rr(60, 140), .16); c.position.set(rr(-260, 260), rr(-110, -70), rr(-200, 200)); c.material.blending = THREE.NormalBlending; scene.add(c); }
+  // des éclats de réalité qui dérivent autour du plateau
+  const dg = new THREE.IcosahedronGeometry(1, 0), dm = std(0x2a2440, 0xe6c46a, .25), n = 160, deb = new THREE.InstancedMesh(dg, dm, n); deb.userData.debris = [];
+  for (let i = 0; i < n; i++) deb.userData.debris.push({ r: rr(150, 300), a: rr(0, 6.28), y: rr(-60, 110), s: rr(.4, 1.6), sp: rr(.01, .03) * (rnd() < .5 ? -1 : 1) });
+  scene.add(deb); animated.push(deb);
+  // des étoiles filantes
+  for (let i = 0; i < 4; i++) { const s = new THREE.Mesh(new THREE.CylinderGeometry(.05, .6, 40, 5), glow(0xfff4e0, .8)); s.rotation.z = Math.PI / 2; s.visible = false; s.userData.shoot = { t: rr(2, 12) }; scene.add(s); animated.push(s); }
+}
+falls("p1", 0xff6a20, 500, 1.1); falls("p2", 0x7ab8ff, 700, 1); falls("p3", 0xffe6a0, 600, .9); falls("p4", 0xb060ff, 500, .8); falls("p5", 0x9ad0ff, 600, 1);
+
+/* -------- Partie 1 : les Ruines -------- */
+{ const pid = "p1", g = P[pid].group;
+  // rivières de lave
+  for (let i = 0; i < 3; i++) { const pts = []; let x = rr(-18, 18); for (let z = -58; z <= 58; z += 8) { x = Math.max(-20, Math.min(20, x + rr(-5, 5))); pts.push([x, 1.4, z]); } const lv = tube(pts, rr(.8, 1.4), glow(0xff5a14)); g.add(lv); }
+  // arbres morts
+  const wood = std(0x1a0d0a);
+  for (let i = 0; i < 40; i++) { const tr = new THREE.Group(); const h = rr(4, 9); const tk = new THREE.Mesh(new THREE.CylinderGeometry(.15, .35, h, 5), wood); tk.position.y = h / 2; tr.add(tk);
+    for (let b = 0; b < 4; b++) { const br = new THREE.Mesh(new THREE.CylinderGeometry(.06, .14, h * .5, 4), wood); br.position.y = h * rr(.5, .9); br.rotation.set(rr(-1, 1), rr(0, 3), rr(.6, 1.2)); tr.add(br); }
+    tr.position.set(rr(-21, 21), 1, rr(-57, 57)); tr.rotation.z = rr(-.3, .3); g.add(tr); }
+  // le squelette d'une créature gigantesque
+  const bone = std(0xd8ccb0, 0x3a2a1a, .1), sk = new THREE.Group();
+  for (let i = 0; i < 9; i++) { const rib = new THREE.Mesh(new THREE.TorusGeometry(7 - Math.abs(i - 4) * .5, .45, 6, 20, Math.PI), bone); rib.position.z = i * 3; rib.rotation.y = Math.PI / 2; rib.rotation.z = 0; sk.add(rib); }
+  const spine = new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, 28, 6), bone); spine.rotation.x = Math.PI / 2; spine.position.set(0, 7, 12); sk.add(spine);
+  const skull = new THREE.Mesh(new THREE.DodecahedronGeometry(4, 0), bone); skull.scale.set(1, .8, 1.6); skull.position.set(0, 4, -5); sk.add(skull);
+  for (const sx of [-1, 1]) { const horn = new THREE.Mesh(new THREE.ConeGeometry(.8, 7, 5), bone); horn.position.set(sx * 2.5, 8, -6); horn.rotation.z = -sx * .6; sk.add(horn); }
+  sk.rotation.y = .5; poi(pid, { name: "Les restes d'un titan", text: "Le squelette d'une créature colossale, tombée dans les Ruines. Les créatures qui survivent dans la partie 1 sont très dangereuses.", link: "index.html#realite-le-classement-de-puissance" }, sk, -10, 1, 6, 16);
+  // colonnes de fumée et éclairs
+  for (let i = 0; i < 6; i++) { const sm = halo(0x3a2a2a, rr(30, 50), .35); sm.material.blending = THREE.NormalBlending; sm.position.set(rr(-15, 15), rr(25, 45), rr(-50, 50)); g.add(sm); }
+  const bolt = new THREE.Group(); bolt.visible = false; let bx = 0, by = 90, bz = 0; for (let s = 0; s < 10; s++) { const nx = bx + rr(-5, 5), ny = by - 9, nz = bz + rr(-4, 4);
+    const seg = new THREE.Mesh(new THREE.CylinderGeometry(.25, .25, Math.hypot(nx - bx, 9, nz - bz), 4), glow(0xffb0a0)); seg.position.set((bx + nx) / 2, (by + ny) / 2, (bz + nz) / 2); seg.lookAt(nx, ny, nz); seg.rotateX(Math.PI / 2); bolt.add(seg); bx = nx; by = ny; bz = nz; }
+  const bl = new THREE.PointLight(0xff6050, 0, 160); bolt.add(bl); bolt.userData.lightning = { t: 2, light: bl }; g.add(bolt); animated.push(bolt);
+  for (let i = 0; i < 10; i++) { const f = fireSprite(0xff5a10, rr(6, 12)); f.position.set(rr(-20, 20), rr(2, 5), rr(-55, 55)); g.add(f); }
+}
+
+/* -------- Partie 2 : Qualdi 512 -------- */
+{ const pid = "p2", g = P[pid].group;
+  mountains(pid, 9, -58, -46, 0x3a3858, 0xeef0ff);
+  // un lac et une rivière
+  const lake = new THREE.Mesh(new THREE.CircleGeometry(9, 40), new THREE.MeshStandardMaterial({ color: 0x2a5ad8, emissive: 0x1a3a9a, emissiveIntensity: .6, transparent: true, opacity: .85, roughness: .1, metalness: .4 })); lake.rotation.x = -Math.PI / 2; lake.position.set(12, 2.6, 8); g.add(lake);
+  const riv = tube([[12, 2.4, 8], [14, 2.4, 20], [10, 2.4, 34], [16, 2.4, 48], [20, 2.4, 60]], .9, glow(0x4a8aff, .85)); g.add(riv);
+  // un pont de pierre
+  const bridge = new THREE.Mesh(new THREE.TorusGeometry(2.6, .6, 6, 12, Math.PI), std(0x7a7068)); bridge.position.set(10.5, 2.4, 34); bridge.rotation.y = Math.PI / 2.4; g.add(bridge);
+  // un château et ses remparts
+  const cas = new THREE.Group(); const stoneC = 0x8a8496;
+  for (const [x, z] of [[-6, -6], [6, -6], [-6, 6], [6, 6]]) { const t = tower(14, 1.8, stoneC, 0x3a4ab0, 0xffd080, { win: 3 }); t.position.set(x, 0, z); cas.add(t); }
+  for (const [x, z, w, d] of [[0, -6, 12, 1.2], [0, 6, 12, 1.2], [-6, 0, 1.2, 12], [6, 0, 1.2, 12]]) { const wl = new THREE.Mesh(new THREE.BoxGeometry(w, 6, d), std(stoneC)); wl.position.set(x, 3, z); cas.add(wl); }
+  const keep = tower(22, 3, stoneC, 0x3a4ab0, 0xffd080, { win: 6 }); cas.add(keep); cas.add(flag(0x5a6ae0, 30).translateY(0));
+  poi(pid, { name: "Le château des frontières", text: "Les royaumes de Qualdi et leurs frontières, la diplomatie et les guerres entre les peuples.", link: "index.html#qualdi-frontieres-et-diplomatie" }, cas, -12, 1.5, 12, 32);
+  // moulins
+  for (let i = 0; i < 3; i++) { const mill = new THREE.Group(); const body = new THREE.Mesh(new THREE.CylinderGeometry(1, 1.4, 6, 6), std(0xb8a888)); body.position.y = 3; mill.add(body);
+    const blades = new THREE.Group(); for (let b = 0; b < 4; b++) { const bb = new THREE.Mesh(new THREE.BoxGeometry(.4, 5, .1), std(0xe8e0d0)); bb.position.y = 2.5; const piv = new THREE.Group(); piv.rotation.z = b * Math.PI / 2; piv.add(bb); blades.add(piv); }
+    blades.position.set(0, 5.6, 1.2); blades.userData.spin = .02; animated.push(blades); mill.add(blades); mill.position.set(rr(14, 20), 1.5, rr(-30, -10)); g.add(mill); }
+  // champs cultivés
+  for (let i = 0; i < 10; i++) { const f = new THREE.Mesh(new THREE.BoxGeometry(rr(4, 7), .3, rr(4, 7)), std([0x6a7a2a, 0x9a8a3a, 0x4a6a2a][i % 3])); f.position.set(rr(12, 21), 1.8, rr(-40, -8)); g.add(f); }
+  // les créatures de Qualdi
+  const den = new THREE.Group(); instTrees; const cave = new THREE.Mesh(new THREE.SphereGeometry(6, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), std(0x2a3a2a)); den.add(cave);
+  const mouth = new THREE.Mesh(new THREE.CircleGeometry(2.4, 16), glow(0x0a0a0a)); mouth.position.set(0, 2, 5.6); den.add(mouth);
+  for (let i = 0; i < 4; i++) { const e = new THREE.Mesh(new THREE.SphereGeometry(.3, 8, 6), glow(0xb0ff60)); e.position.set(rr(-1.5, 1.5), rr(1, 3), 5.8); den.add(e); }
+  poi(pid, { name: "La tanière des créatures", text: "Les créatures de Qualdi 512, qui peuplent ses forêts et ses terres sauvages.", link: "index.html#qualdi-les-creatures" }, den, 16, 1.5, 44, 10);
+  // lanternes qui flottent
+  motes(0xffc070, 120, g.position.x - 6, 30, 24, 30, 6, 30, 2.4);
+}
+
+/* -------- Partie 3 : le Codex Infinitum -------- */
+{ const pid = "p3", g = P[pid].group;
+  // la ville impériale autour du palais
+  const cty = city(160, { w: 18, d: 40 }, 2, 12, 0xcfc4a8, 0xffd890); cty.position.set(-11, 1, -18); g.add(cty);
+  // une avenue dorée vers le palais
+  const ave = new THREE.Mesh(new THREE.BoxGeometry(3, .3, 60), glow(0xffd98a, .85)); ave.position.set(-11, 1.4, 20); g.add(ave);
+  for (let i = 0; i < 8; i++) for (const sx of [-1, 1]) { const st = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, 4, 6), std(0xd8b45a, 0xffd070, .5)); st.position.set(-11 + sx * 3, 3, 0 + i * 6); g.add(st); const lamp = halo(0xffd890, 4, .9); lamp.position.set(-11 + sx * 3, 5.3, i * 6); g.add(lamp); }
+  // l'Océan d'Âmes
+  const oc = new THREE.Group(); const water = new THREE.Mesh(new THREE.CircleGeometry(10, 48), new THREE.MeshStandardMaterial({ color: 0x2adcd8, emissive: 0x18a0b0, emissiveIntensity: 1, transparent: true, opacity: .75, roughness: .05 })); water.rotation.x = -Math.PI / 2; oc.add(water);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(10.3, .6, 6, 48), std(0xcfc4a8)); rim.rotation.x = Math.PI / 2; oc.add(rim);
+  const souls = new THREE.BufferGeometry(), sp = new Float32Array(240 * 3); for (let i = 0; i < 240; i++) { const a = rr(0, 6.28), r = Math.sqrt(rnd()) * 9.5; sp.set([Math.cos(a) * r, rr(0, 25), Math.sin(a) * r], i * 3); }
+  souls.setAttribute("position", new THREE.BufferAttribute(sp, 3)); const sPts = new THREE.Points(souls, new THREE.PointsMaterial({ color: 0x9af8ff, size: 1.6, map: SOFT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); sPts.userData.drift = { y0: 0, y1: 25 }; oc.add(sPts); animated.push(sPts);
+  poi(pid, { name: "L'Océan d'Âmes", text: "Un océan fait d'âmes, l'un des lieux les plus mystérieux du Codex.", link: "index.html#codex-chapitre-xv-l-ocean-d-ames" }, oc, -13, 2.2, 52, 8);
+  // les arènes
+  const ar = new THREE.Group(); const wallA = new THREE.Mesh(new THREE.CylinderGeometry(9, 10, 7, 32, 1, true), std(0xb89a6a, 0, 0, { side: THREE.DoubleSide })); wallA.position.y = 3.5; ar.add(wallA);
+  for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2, arc = new THREE.Mesh(new THREE.BoxGeometry(1.4, 3, .3), glow(0x3a2a14)); arc.position.set(Math.cos(a) * 10.05, 3, Math.sin(a) * 10.05); arc.lookAt(0, 3, 0); ar.add(arc); }
+  const sand = new THREE.Mesh(new THREE.CircleGeometry(8.6, 32), std(0xd8c088)); sand.rotation.x = -Math.PI / 2; sand.position.y = .4; ar.add(sand); ar.add(fireSprite(0xffa040, 8).translateY(9));
+  poi(pid, { name: "Les Arènes", text: "Les arènes et les défis du Codex, là où les combattants s'affrontent.", link: "index.html#codex-chapitre-xvi-arenes-et-defis" }, ar, 12, 1, -46, 12);
+  // les jardins obscurs près du palais
+  instTrees(pid, 60, { x0: -21, x1: -2, z0: -58, z1: -46 }, 0x1a2a2a, 0, () => false, .8);
+  // néons de la ville de Luigi
+  for (let i = 0; i < 18; i++) { const n = new THREE.Mesh(new THREE.BoxGeometry(rr(2, 4), rr(.4, .8), .2), glow([0xff3a8a, 0x3ad8ff, 0xffd23a][i % 3])); n.position.set(rr(4, 20), rr(4, 22), rr(-30, 2)); n.rotation.y = rr(0, 3); g.add(n); }
+  // îles flottantes avec portails
+  for (let i = 0; i < 4; i++) { const isl = new THREE.Group(); isl.add(rockUnder(8, 8, 10, 0x2a2010)); const top = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.5, .6, 8), std(0x4a6a2a)); isl.add(top);
+    const pr = new THREE.Mesh(new THREE.TorusGeometry(2.2, .3, 6, 24), glow([0x7ad0ff, 0xffd070, 0xb070ff, 0xff7050][i])); pr.position.y = 3; isl.add(pr);
+    isl.position.set(i % 2 ? 26 : -26, rr(30, 70), -40 + i * 26); isl.userData.float = { sp: .4, ph: i, y: isl.position.y }; animated.push(isl); g.add(isl); }
+}
+
+/* -------- Partie 4 : La Grande Guerre divine -------- */
+{ const pid = "p4", g = P[pid].group;
+  // la statue brisée d'un Dieu du Grand Conseil
+  const gs = new THREE.Group(); const stoneG = std(0x9a8a6a, 0x3a2a10, .15);
+  const head = new THREE.Mesh(new THREE.IcosahedronGeometry(7, 1), stoneG); head.scale.set(1, 1.15, 1); head.position.y = 4; head.rotation.z = .5; gs.add(head);
+  const crownG = new THREE.Mesh(new THREE.CylinderGeometry(5, 5.6, 3, 8, 1, true), std(0xd8b45a, 0xffd070, .4, { side: THREE.DoubleSide })); crownG.position.set(-3, 10, 0); crownG.rotation.z = .9; gs.add(crownG);
+  const hand = new THREE.Group(); const palm = new THREE.Mesh(new THREE.BoxGeometry(5, 1.6, 6), stoneG); hand.add(palm);
+  for (let f = 0; f < 4; f++) { const fg = new THREE.Mesh(new THREE.BoxGeometry(1, 1.2, 4), stoneG); fg.position.set(-1.8 + f * 1.2, 1.4, 3.4); fg.rotation.x = -.6; hand.add(fg); } hand.position.set(11, 1, 4); hand.rotation.y = .4; gs.add(hand);
+  for (let i = 0; i < 6; i++) { const ch = new THREE.Mesh(new THREE.DodecahedronGeometry(rr(1, 2.5), 0), stoneG); ch.position.set(rr(-10, 14), .8, rr(-6, 8)); gs.add(ch); }
+  poi(pid, { name: "La chute du Grand Conseil", text: "Râ, Bouddha, Allah, Yahvé et Dieu ont été tués. Ananaxis et Zerteria avaient fui avant la dernière bataille. Il ne reste que des statues brisées.", link: "index.html#dieux-le-grand-conseil-divin" }, gs, -12, 1, 10, 18);
+  // bannières du Mal
+  for (let i = 0; i < 14; i++) { const f = flag(i % 3 ? 0x6a1a9a : 0xb01a3a, rr(8, 14)); f.position.set(rr(-21, 21), 1, rr(-55, 55)); f.rotation.y = rr(0, 3); g.add(f); }
+  // cratères et feux
+  for (let i = 0; i < 12; i++) { const cr = new THREE.Mesh(new THREE.TorusGeometry(rr(2, 4), .7, 5, 16), std(0x1a0a1a)); cr.rotation.x = Math.PI / 2; cr.position.set(rr(-20, 20), 1.6, rr(-55, 55)); g.add(cr);
+    const f = fireSprite(i % 2 ? 0xc040ff : 0xff5020, rr(5, 9)); f.position.set(cr.position.x, 3, cr.position.z); g.add(f); }
+  // chaînes descendant du ciel vers le Palais du Mal
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, x0 = Math.cos(a) * 18 - 4, z0 = Math.sin(a) * 18 - 30; const ch = tube([[x0, 140, z0], [x0 * .7 - 1, 90, z0 * .5 - 15], [-4, 48, -30]], .35, std(0x2a2030, 0x6a20a0, .4)); g.add(ch); }
+  // cendres qui tombent
+  motes(0x9a8a9a, 400, g.position.x, 0, BW, BD, 2, 90, 1.1);
+}
+
+/* -------- Partie 5 : le domaine des Incarnations Inférieures -------- */
+{ const pid = "p5", g = P[pid].group;
+  // un aqueduc
+  const aq = new THREE.Group(); const mar = std(0xc8d0e0);
+  for (let i = 0; i < 14; i++) { const pil = new THREE.Mesh(new THREE.BoxGeometry(1.2, 9, 1.6), mar); pil.position.set(0, 4.5, -55 + i * 4.2); aq.add(pil);
+    const arc = new THREE.Mesh(new THREE.TorusGeometry(1.5, .5, 4, 10, Math.PI), mar); arc.position.set(0, 9, -53 + i * 4.2); arc.rotation.y = Math.PI / 2; aq.add(arc); }
+  const ch = new THREE.Mesh(new THREE.BoxGeometry(1.4, .6, 59), glow(0x6ab8ff, .85)); ch.position.set(0, 10.6, -26); aq.add(ch); aq.position.x = -19; g.add(aq);
+  // parcs et jardins
+  instTrees(pid, 90, { x0: 12, x1: 21, z0: -58, z1: 10 }, 0x2a6a4a, 0, () => false, .7);
+  // une rivière de lumière
+  const riv = tube([[-22, 1.6, 0], [-10, 1.6, 4], [0, 1.6, 0], [10, 1.6, -6], [22, 1.6, -2]], 1, glow(0x7ac8ff, .9)); g.add(riv);
+  // les phares des Incarnations
+  for (let i = 0; i < 5; i++) { const bc = new THREE.Group(); const t = tower(rr(14, 22), 1.2, 0xdfe6f2, 0x9ab8e8, 0xbfe0ff, { win: 4 }); bc.add(t); const b = halo(0xbfe0ff, 16, .9); b.position.y = 26; bc.add(b);
+    bc.position.set(rr(-20, 20), 1, rr(-58, 58)); g.add(bc); }
+  // lanternes célestes
+  motes(0xffe6a0, 160, g.position.x, 0, BW, BD, 6, 70, 2.2);
+}
+
 /* ================= La Dimension des Ombres ================= */
 const shadowG = new THREE.Group(); shadowG.position.set(TOTAL / 2 + 110, 40, -40); scene.add(shadowG);
 { const core = new THREE.Mesh(new THREE.OctahedronGeometry(16, 0), std(0x0a0414, 0x5a1ab0, .8)); core.scale.y = 1.6; shadowG.add(core); shadowG.userData.core = core;
@@ -479,6 +639,13 @@ function loop() {
     if (u.orb) { const a = u.orb.a + t * u.orb.sp; o.position.set(Math.cos(a) * u.orb.r, u.orb.y + Math.sin(t + u.orb.a) * 3, Math.sin(a) * u.orb.r); o.rotation.x += .01; o.rotation.y += .013; }
     if (u.path) { const a = u.path.ph + t * u.path.sp; o.position.set(Math.cos(a) * u.path.r * .55, u.path.y + Math.sin(t * .7) * 3, Math.sin(a) * u.path.r); o.rotation.y = -a; }
     if (u.swarm) { u.swarm.forEach((s, i) => { const a = s.ph + t * s.sp; tmpV.set(Math.cos(a) * s.r * .5, s.y + Math.sin(t + i) * 2, Math.sin(a) * s.r); tmpQ.setFromAxisAngle(tmpV.clone().normalize(), t + i); tmpM.compose(tmpV, tmpQ, one); o.setMatrixAt(i, tmpM); }); o.instanceMatrix.needsUpdate = true; }
+    if (u.fall) { const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let y = p.getY(i) - u.fall[i].v; if (y < -95) y = 0; p.setY(i, y); } p.needsUpdate = true; }
+    if (u.debris) { u.debris.forEach((d, i) => { const a = d.a + t * d.sp; tmpV.set(Math.cos(a) * d.r, d.y + Math.sin(t * .3 + i) * 3, Math.sin(a) * d.r); tmpQ.setFromEuler(new THREE.Euler(t * .2 + i, t * .3, 0)); tmpM.compose(tmpV, tmpQ, new THREE.Vector3(d.s, d.s, d.s)); o.setMatrixAt(i, tmpM); }); o.instanceMatrix.needsUpdate = true; }
+    if (u.flicker) { const s = u.flicker.s * (1 + Math.sin(t * 9 + u.flicker.ph) * .12 + Math.sin(t * 23 + u.flicker.ph) * .06); o.scale.set(s, s, 1); }
+    if (u.wave) { const p = o.geometry.attributes.position, b = u.wave.base; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(t * 3 + b[i * 3] * 1.4) * .35 * (b[i * 3] + 1.6) / 3.2); p.needsUpdate = true; }
+    if (u.lightning) { u.lightning.t -= 1 / 60; if (u.lightning.t < 0) { o.visible = !o.visible; u.lightning.light.intensity = o.visible ? 8000 : 0; u.lightning.t = o.visible ? .12 : rr(2, 6); if (o.visible) { o.position.set(rr(-15, 15), 0, rr(-50, 50)); o.rotation.y = rr(0, 6); } } }
+    if (u.shoot) { u.shoot.t -= 1 / 60; if (u.shoot.t < 0 && !o.visible) { o.visible = true; u.shoot.p = new THREE.Vector3(rr(-400, 400), rr(150, 350), rr(-400, -100)); u.shoot.v = new THREE.Vector3(rr(-8, -4), rr(-3, -1), rr(-1, 1)); u.shoot.life = 60; }
+      if (o.visible) { u.shoot.p.add(u.shoot.v); o.position.copy(u.shoot.p); o.lookAt(u.shoot.p.clone().add(u.shoot.v)); o.rotateX(Math.PI / 2); if (--u.shoot.life < 0) { o.visible = false; u.shoot.t = rr(3, 10); } } }
     if (u.drift) { const p = o.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let y = p.getY(i) + .03; if (y > u.drift.y1) y = u.drift.y0; p.setY(i, y); } p.needsUpdate = true; } }
   const eye = partGroups.p4.children.find(c => c.userData.eye); if (eye) { const eg = eye.userData.eye; eg.lookAt(camera.position); }
   shadowG.userData.core.rotation.y += .004; shadowG.userData.core.rotation.x = Math.sin(t * .3) * .3;
