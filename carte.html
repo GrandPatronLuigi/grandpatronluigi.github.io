@@ -637,7 +637,7 @@ falls("p1", 0xff6a20, 500, 1.1); falls("p2", 0x7ab8ff, 700, 1); falls("p3", 0xff
   const hand = new THREE.Group(); const palm = new THREE.Mesh(new THREE.BoxGeometry(5, 1.6, 6), stoneG); hand.add(palm);
   for (let f = 0; f < 4; f++) { const fg = new THREE.Mesh(new THREE.BoxGeometry(1, 1.2, 4), stoneG); fg.position.set(-1.8 + f * 1.2, 1.4, 3.4); fg.rotation.x = -.6; hand.add(fg); } hand.position.set(11, 1, 4); hand.rotation.y = .4; gs.add(hand);
   for (let i = 0; i < 6; i++) { const ch = new THREE.Mesh(new THREE.DodecahedronGeometry(rr(1, 2.5), 0), stoneG); ch.position.set(rr(-10, 14), .8, rr(-6, 8)); gs.add(ch); }
-  poi(pid, { name: "La chute du Grand Conseil", text: "Râ, Bouddha, Allah, Yahvé et Dieu ont été tués. Ananaxis et Zerteria avaient fui avant la dernière bataille. Il ne reste que des statues brisées.", link: "index.html#dieux-le-grand-conseil-divin" }, gs, -12, 1, 10, 18);
+  poi(pid, { name: "La chute du Grand Conseil", text: "Râ, Bouddha, Allah, Yahvé et Dieu ont été tués. Ananaxis et Zerteria avaient fui avant même le début de la guerre. Il ne reste que des statues brisées.", link: "index.html#dieux-le-grand-conseil-divin" }, gs, -12, 1, 10, 18);
   // bannières du Mal
   for (let i = 0; i < 14; i++) { const f = flag(i % 3 ? 0x6a1a9a : 0xb01a3a, rr(8, 14)); f.position.set(rr(-21, 21), 1, rr(-55, 55)); f.rotation.y = rr(0, 3); g.add(f); }
   // cratères et feux
