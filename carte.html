@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<script>try{var q=new URLSearchParams(location.search).get("lang"),l=q||localStorage.getItem("lang");if(q)localStorage.setItem("lang",q);if(["en","es","it","de","ru"].indexOf(l)>=0)location.replace("carte-"+l+".html"+location.hash);}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Carte 3D de la Réalité · Recueil de GPL</title>
@@ -687,7 +688,7 @@ register(kjG, KJ, new THREE.Vector3(0, 30, 0)); KJ.el.classList.add("big", "alwa
 
 
 /* ================= Un monument pour chaque page ================= */
-const shortT = id => (PAGES[id] ? PAGES[id].t.replace(/^(Chapitre [IVXL]+|Bonus) — /, "") : id);
+const shortT = id => (PAGES[id] ? PAGES[id].t.replace(/^[^—]{1,30}? — /, "") : id);
 function addPage(pid, page, obj, x, y, z, labelY, extra = {}) { return poi(pid, Object.assign({ name: shortT(page), page, link: "index.html#" + page }, extra), obj, x, y, z, labelY); }
 function regWorld(obj, info, labelPos) { scene.add(obj); register(obj, info, labelPos); info.world = true; return obj; }
 function regIn(pid, obj, info, labelPos) { info.part = P[pid]; register(obj, info, labelPos); P[pid].structs.push(info); return obj; }
@@ -1334,7 +1335,7 @@ REALMS.paradis = { title: "Le Paradis", kicker: "Codex Infinitum · une dimensio
 REALMS.enfer = { title: "L'Enfer", kicker: "Codex Infinitum · une dimension", page: "codex-chapitre-xxii-l-enfer", bg: 0x1a0303, fog: .005, sky: 0xff6a3a, ground: 0x200000, hemi: .7, sun: 0xff8a5a, cam: V3(120, 120, 210), target: V3(0, 20, 0), stars: false,
   intro: () => PAGES["codex-chapitre-xxii-l-enfer"].x,
   build(R) { const lava = water(900, 900, 0xff4a10, 0xff3a00, 1); lava.material.emissiveIntensity = 1.2; lava.position.y = -20; R.add(lava);
-    const ranks = RANKS("codex-chapitre-xxii-l-enfer", "Classement de puissance en Enfer").filter(l => !l.startsWith("Chaque"));
+    const ranks = RANKS("codex-chapitre-xxii-l-enfer", "Classement de puissance en Enfer").slice(0, 5);
     ranks.forEach((name, i) => { const r = 24 + i * 22, y = 50 - i * 14; const ring = new THREE.Group();
       const disk = new THREE.Mesh(new THREE.CylinderGeometry(r, r + 6, 8, 40, 1, i > 0), std(0x2a0806, 0x5a0a05, .3 + (4 - i) * .1, { side: THREE.DoubleSide })); ring.add(disk);
       if (i > 0) { const inner = new THREE.Mesh(new THREE.RingGeometry(r - 20, r, 40), std(0x2a0806, 0x5a0a05, .3, { side: THREE.DoubleSide })); inner.rotation.x = -Math.PI / 2; inner.position.y = 4; ring.add(inner); }
@@ -1419,7 +1420,7 @@ REALMS.territoires = { title: "Les Territoires des Incarnations", kicker: "Codex
   intro: () => PAGES["codex-chapitre-xxviii-les-territoires-des-incarnations"].x,
   build(R) { const T = PAGES["codex-chapitre-xxviii-les-territoires-des-incarnations"].s.filter(s => /^[IVX]+ — /.test(s[1]));
     const looks = { "Akuma": [0x000000, 0x6a3aff], "Démon": [0x3a1010, 0xff3020], "Néant": [0x5a5a6a, 0xb0b0c8], "Tempus": [0x2a3a6a, 0x9ab8ff], "L'Assimilé": [0x3a0a3a, 0xff40ff], "Ignis": [0x6a1a00, 0xff6010], "Glacius": [0xbfe0ff, 0x9ae8ff], "Luxor": [0xd8b45a, 0xffe08a], "Glatorius": [0x1a1a2a, 0x40ffd0], "Somnus": [0x3a2a6a, 0xc8a0ff], "Avarion": [0x5a4a2a, 0xffd070], "KJ": [0xfff0d0, 0xffe0a0] };
-    T.forEach((s, i) => { const name = s[1].replace(/^[IVX]+ — /, ""); const key = Object.keys(looks).find(k => name.startsWith(k)) || "KJ"; const [c, e] = looks[key];
+    T.forEach((s, i) => { const name = s[1].replace(/^[IVX]+ — /, ""); const key = Object.keys(looks).find(k => (s[3] || s[1]).replace(/^[IVX]+ — /, "").startsWith(k)) || "KJ"; const [c, e] = looks[key];
       const a = i / T.length * Math.PI * 2, d = 140; const isl = new THREE.Group(); isl.add(rockUnder(26, 26, 22, 0x1a1420)); const top = new THREE.Mesh(new THREE.CylinderGeometry(14, 14, 1, 10), std(0x2a2430)); isl.add(top);
       let core; if (key === "Démon") { core = new THREE.Group(); } else if (key === "Tempus") { core = new THREE.Group(); for (let k = 0; k < 3; k++) { const r2 = new THREE.Mesh(new THREE.TorusGeometry(5 + k * 2, .3, 6, 40), glow(e)); r2.rotation.set(rr(0, 3), rr(0, 3), 0); r2.userData.spinXY = [.01, .02]; animated.push(r2); core.add(r2); } }
       else if (key === "Luxor" || key === "KJ") { core = tower(18, 3, c, e, e, { win: 6 }); } else if (key === "L'Assimilé") { core = new THREE.Group(); for (let k = 0; k < 14; k++) { const sh = new THREE.Mesh(new THREE.TetrahedronGeometry(rr(.8, 2)), std(c, e, .8)); sh.position.set(rr(-6, 6), rr(2, 12), rr(-6, 6)); sh.userData.spinXY = [rr(-.05, .05), rr(-.05, .05)]; animated.push(sh); core.add(sh); } }
