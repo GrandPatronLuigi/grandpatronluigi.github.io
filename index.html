@@ -1245,12 +1245,13 @@ a.lockcard{grid-column:1/-1}
       }
     };
   })();
-  const IMGBG = { "img-realite": { src: "img/realite.webp", name: { fr: "Carte de la réalité", en: "Map of reality", es: "Mapa de la realidad", it: "Mappa della realtà", de: "Karte der Realität", ru: "Карта реальности" } } };
+  const IMGBG = { "img-realite": { src: "img/realite.webp", name: { fr: "Carte de la réalité", en: "Map of reality", es: "Mapa de la realidad", it: "Mappa della realtà", de: "Karte der Realität", ru: "Карта реальности" } }, "img-napoleon": { src: "img/napoleon.webp", pos: "center 12%", name: { fr: "Napoléon franchissant les Alpes", en: "Napoleon Crossing the Alps", es: "Napoleón cruzando los Alpes", it: "Napoleone valica le Alpi", de: "Napoleon beim Überqueren der Alpen", ru: "Наполеон на перевале Сен-Бернар" } } };
+  const PAGEIMG = { "codex-tsp1-c4": "img-napoleon" };
   let modsObs = null;
   function skyFor(h) {
     if (modsObs) { modsObs.disconnect(); modsObs = null; }
-    const im = IMGBG[BG], bi = document.getElementById("bgImg");
-    bi.classList.toggle("on", !!im); if (im) bi.style.backgroundImage = `url(${im.src})`;
+    const im = IMGBG[BG] || (BG === "auto" ? IMGBG[PAGEIMG[h]] : null), bi = document.getElementById("bgImg");
+    bi.classList.toggle("on", !!im); if (im) { bi.style.backgroundImage = `url(${im.src})`; bi.style.backgroundPosition = im.pos || "center"; }
     document.getElementById("sky").style.visibility = (BG === "none" || im) ? "hidden" : "";
     if (im) return;
     if (BG !== "auto") { sky.set(BG === "none" ? "home" : BG); return; }
