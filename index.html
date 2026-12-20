@@ -1304,7 +1304,8 @@ a.lockcard{grid-column:1/-1}
     function seed() {
       const k = innerWidth < 700 ? .55 : 1;
       parts = []; shooters = []; flash = 0; bolt = null;
-      for (const [kind, n, cols, o] of S.L) for (let i = 0; i < Math.round(n * k * COUNT); i++) {
+      if (K.stones) K.stones.n = -1;
+      for (const [kind, n, cols, o] of S.L) for (let i = 0; i < (kind === "stones" ? n : Math.round(n * k * COUNT)); i++) {
         const p = { kind, o, col: cols[(R() * cols.length) | 0], t: R() * TAU, vx: 0, vy: 0 };
         spawn(p, true); parts.push(p);
       }
