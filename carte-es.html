@@ -104,7 +104,7 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { loadTextures, makeModels } from "./carte-modeles.js?v=3";
+import { loadTextures, makeModels } from "./carte-modeles.js?v=4";
 import { loadEarthData, buildEarth, loadQualdiData, qualdiTerrain } from "./carte-terre.js?v=2";
 await loadTextures();
 
@@ -387,7 +387,7 @@ const qzoneAt = (x, z) => QZONES.find(q => q.test(x, z));
 
 /* ================= La Dimension des Ombres ================= */
 const shadowG = MD.shadowHeart(1.25); shadowG.position.set(TOTAL / 2 + 100, 40, -40); scene.add(shadowG);
-{ const m = MD.mCrystal(0x6a30d8, .9); m.opacity = 1; for (let i = 0; i < 44; i++) { const s = i % 3 ? MD.gem(rr(.6, 1.6), rr(3, 8), m) : MD.rock(rr(1, 2.6), MD.mRock(0x4a3a6a), 0, 0, 0, 1); s.userData.orb = { a: rr(0, 6.28), r: rr(30, 56), y: rr(-22, 22), sp: rr(.06, .2) }; shadowG.add(s); animated.push(s); } shadowG.add(halo(0x6a20ff, 130, .32)); }
+{ const m = MD.mCrystal(0x6a30d8, .9); m.opacity = 1; for (let i = 0; i < 44; i++) { const s = i % 3 ? MD.gem(rr(.6, 1.6), rr(3, 8), m) : MD.rock(rr(1, 2.6), MD.mRock(0x4a3a6a), 0, 0, 0, 1); s.userData.orb = { a: rr(0, 6.28), r: rr(30, 56), y: rr(-22, 22), sp: rr(.06, .2) }; shadowG.add(s); animated.push(s); } }
 const SHADOW = { name: "La Dimensión de las Sombras", text: "No pertenece a ninguna de las cinco partes: es una dimensión especial, fuera de su división. Recoge todo lo que se olvida.", link: "index.html#codex-chapitre-xxxi-dimensions-speciales", shadow: true, realm: "dimensions" };
 register(shadowG, SHADOW, new THREE.Vector3(0, 40, 0)); SHADOW.el.classList.add("big", "always"); SHADOW.el.innerHTML = `<small>Fuera de las partes</small>${SHADOW.name}`;
 
@@ -940,7 +940,7 @@ REALMS.territoires = { title: "Los Territorios de las Encarnaciones", kicker: "C
 REALMS.dimensions = { title: "Las Dimensiones especiales", kicker: "Fuera de toda cartografía", page: "codex-chapitre-xxxi-dimensions-speciales", bg: 0x040208, fog: .003, hemi: .4, cam: V3(0, 60, 220), target: V3(0, 20, 0),
   intro: () => PAGES["codex-chapitre-xxxi-dimensions-speciales"].x,
   build(R) { const P0 = "codex-chapitre-xxxi-dimensions-speciales";
-    const om = MD.shadowHeart(1.7); om.userData.core.userData.spinY = .004; animated.push(om.userData.core); { const m = MD.mCrystal(0x6a30d8, .9), rk = MD.mRock(0x5a4a7a); m.opacity = 1; for (let i = 0; i < 46; i++) { const o = i % 5 === 0 ? MD.at(MD.house(3, 3, 2.2, 0x7a6a98, 0x4a3a6a, 0x9a70ff, { plain: 1 }), 0, 0, 0) : i % 5 === 1 ? MD.hourglass() : i % 5 === 2 ? MD.book(3, 0x5a3a8a) : i % 2 ? MD.gem(rr(1, 2.2), rr(5, 11), m) : MD.rock(rr(1.6, 4), rk); if (i % 5 === 1) o.scale.setScalar(.35); o.userData.orb = { a: rr(0, 6.28), r: rr(44, 82), y: rr(-34, 34), sp: rr(.05, .16) }; animated.push(o); om.add(o); } } om.add(halo(0x6a20ff, 170, .35));
+    const om = MD.shadowHeart(1.7); om.userData.core.userData.spinY = .004; animated.push(om.userData.core); { const m = MD.mCrystal(0x6a30d8, .9), rk = MD.mRock(0x5a4a7a); m.opacity = 1; for (let i = 0; i < 46; i++) { const o = i % 5 === 0 ? MD.at(MD.house(3, 3, 2.2, 0x7a6a98, 0x4a3a6a, 0x9a70ff, { plain: 1 }), 0, 0, 0) : i % 5 === 1 ? MD.hourglass() : i % 5 === 2 ? MD.book(3, 0x5a3a8a) : i % 2 ? MD.gem(rr(1, 2.2), rr(5, 11), m) : MD.rock(rr(1.6, 4), rk); if (i % 5 === 1) o.scale.setScalar(.35); o.userData.orb = { a: rr(0, 6.28), r: rr(44, 82), y: rr(-34, 34), sp: rr(.05, .16) }; animated.push(o); om.add(o); } }
     R.spot({ name: "La Dimensión de las Sombras", page: P0, text: subText(P0, "Descripción", false) + "\n\n" + subText(P0, "Función fundamental", false) + "\n\n" + subText(P0, "Propiedad crítica", false) }, om, -90, 30, 0, 60);
     // La Réponse : une simple chaise en bois, seule dans le vide
     const WOOD = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#8a5a32"; g.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { const y = rr(0, h); g.strokeStyle = `rgba(${rr(40, 90) | 0},${rr(20, 50) | 0},10,${rr(.15, .5)})`; g.lineWidth = rr(.5, 2.5); g.beginPath(); g.moveTo(0, y);
@@ -1175,7 +1175,7 @@ function select(info) {
   if (curRealm) leaveRealm();
   if (info.kj || info.shadow || info.world) { selPart = null; info.el.classList.add("on");
     pbody.innerHTML = `<div class="k">${info.kj ? "Por encima de todo" : info.shadow ? "Fuera de las cinco partes" : "La Realidad"}</div><h2>${esc(info.name)}</h2>${pageLine(info)}${paras(info.text)}${exploreBtn(info)} ${goBtn(info)}`;
-    if (info.kj || info.shadow) { const c = worldPos(info.group); fly(c.clone().add(new THREE.Vector3(-40, 30, 120).multiplyScalar(info.shadow ? 4 : 2)), c); } else flyTo(info.group);
+    if (info.kj || info.shadow) { const c = worldPos(info.group); fly(c.clone().add(new THREE.Vector3(-40, 30, 120).multiplyScalar(info.shadow ? 2.1 : 2)), c); } else flyTo(info.group);
     setHash(info.page || ""); return wire(); }
   if (info.part && info.group) { const Pp = info.part; selPart = Pp; info.el.classList.add("on");
     pbody.innerHTML = `<div class="k">Parte ${Pp.num} · ${Pp.name}</div><h2>${esc(info.name)}</h2>${pageLine(info)}${paras(info.text)}${exploreBtn(info)} ${goBtn(info)}
