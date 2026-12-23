@@ -104,7 +104,7 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { loadTextures, makeModels } from "./carte-modeles.js?v=2";
+import { loadTextures, makeModels } from "./carte-modeles.js?v=3";
 import { loadEarthData, buildEarth, loadQualdiData, qualdiTerrain } from "./carte-terre.js?v=2";
 await loadTextures();
 
@@ -819,7 +819,7 @@ REALMS.q_traces = { title: "The traces of the great births", kicker: "Qualdi 512
   build(R) { const sea = water(1100, 1100, 0x1a6ab8, 0x06305a, .72); R.add(sea); R.ground(520, 520, 0x2a5a6a, 0x5a8a8a, 12, 7, -34);
     { const s = new THREE.Group(); for (let i = 0; i < 46; i++) { const c = column(rr(10, 26), 1.7, 0xa8c0cc, i % 3 > 0); c.position.set(rr(-70, 70), -32, rr(-70, 70)); c.rotation.z = rr(-.3, .3); s.add(c); } for (let i = 0; i < 4; i++) { const t = temple(20, 14, 12, 0xa8c0cc, 0x4a7a8a, 0x8ae8ff); t.position.set([-34, 30, 6, -20][i], -33, [-20, 22, -46, 40][i]); t.rotation.set(rr(-.1, .1), rr(0, 3), rr(-.14, .14)); s.add(t); } for (let i = 0; i < 12; i++) { const t = MD.brokenTower(rr(18, 40), 3.4, 0x8aa4b0, 0x8ae8ff); t.position.set(rr(-70, 70), -33, rr(-70, 70)); t.rotation.z = rr(-.2, .2); s.add(t); } R.spot({ name: "The sunken continent", page: "qualdi-tamashi", text: "The continent sunk by Tamashï's birth vanished long ago." }, s, -80, 0, 0, 20); }
     { const m = new THREE.Group(); const f = new THREE.Mesh(new THREE.LatheGeometry(Array.from({ length: 16 }, (_, i) => new THREE.Vector2(4 + 52 * Math.pow(i / 15, 1.5), -30 + 31.2 * Math.pow(i / 15, .55))), 80), MD.waterM(0x2a8ad8, { side: THREE.DoubleSide, opacity: .8 })); m.add(f); for (let k = 0; k < 3; k++) { const q = new THREE.Mesh(new THREE.CircleGeometry(56 - k * 16, 64), MD.swirlM(0x7ac8ff, 0xffffff, .7 + k * .5, .8)); q.rotation.x = -Math.PI / 2; q.position.y = 1.4 - k * 7; m.add(q); } R.spot({ name: "Merlin's ocean", page: "qualdi-merlin", text: "Merlin's ocean was dug by the earthquake of his birth, where mountains once stood." }, m, 90, 0, 0, 16); }
-    for (let i = 0; i < 9; i++) { const a = rr(0, 6.28), d = rr(170, 300); R.add(MD.at(MD.peak(rr(14, 30), rr(16, 40), { c0: 0x5a6a5a, c1: 0x9aa08a, noSnow: 1, na: 36, nr: 14 }), Math.cos(a) * d, -6, Math.sin(a) * d)); } for (let i = 0; i < 6; i++) { const b = MD.boat(9, 0x8a5a3a, { mast: 1 }); b.userData.orb = { a: i, r: 120 + i * 14, y: 0, sp: .02 }; R.add(MD.at(b, rr(-150, 150), .2, rr(60, 170), rr(0, 6))); }
+    for (let i = 0; i < 9; i++) { const a = rr(0, 6.28), d = rr(170, 300); R.add(MD.at(MD.peak(rr(14, 30), rr(16, 40), { c0: 0x5a6a5a, c1: 0x9aa08a, noSnow: 1, na: 36, nr: 14 }), Math.cos(a) * d, -6, Math.sin(a) * d)); } for (let i = 0; i < 6; i++) { const b = MD.boat(9, 0x8a5a3a, { mast: 1 }); b.userData.orb = { a: i, h: .08, r: 120 + i * 14, y: .15, sp: .02 }; R.add(MD.at(b, rr(-150, 150), .2, rr(60, 170), rr(0, 6))); }
     R.motes(0x9ad8ff, 600, 400, 400, -30, 40, 1.4); } };
 
 /* -------- Codex : les dimensions -------- */
@@ -1303,8 +1303,8 @@ function loop() {
     camera.position.lerpVectors(flyAnim.p0, flyAnim.p1, e); controls.target.lerpVectors(flyAnim.t0, flyAnim.t1, e); if (flyAnim.k >= 1) flyAnim = null; }
   for (const o of animated) { const u = o.userData;
     if (u.spin) o.rotation.z += u.spin; if (u.spinY) o.rotation.y += u.spinY; if (u.spinXY) { o.rotation.x += u.spinXY[0]; o.rotation.y += u.spinXY[1]; }
-    if (u.float) o.position.y = u.float.y + Math.sin(t * u.float.sp + u.float.ph) * 1.6;
-    if (u.orb) { const a = u.orb.a + t * u.orb.sp; const ox = Math.cos(a) * u.orb.r, oz = Math.sin(a) * u.orb.r; o.position.set(ox, u.orb.gh ? u.orb.gh(ox, oz) + u.orb.y : u.orb.y + Math.sin(t + u.orb.a) * Math.min(3, u.orb.r * .08), oz); if (u.heading) o.rotation.y = -a; else o.rotation.y += .008; }
+    if (u.float) o.position.y = u.float.y + Math.sin(t * u.float.sp + u.float.ph) * (u.float.a ?? 1.6); if (u.roll) { o.rotation.z = Math.sin(t * .9 + u.roll[1] * 1.7) * u.roll[0]; o.rotation.x = Math.sin(t * .7 + u.roll[1]) * u.roll[0] * .5; }
+    if (u.orb) { const a = u.orb.a + t * u.orb.sp; const ox = Math.cos(a) * u.orb.r, oz = Math.sin(a) * u.orb.r; o.position.set(ox, u.orb.gh ? u.orb.gh(ox, oz) + u.orb.y : u.orb.y + Math.sin(t + u.orb.a) * (u.orb.h ?? Math.min(3, u.orb.r * .08)), oz); if (u.heading) o.rotation.y = -a; else o.rotation.y += .008; }
     if (u.orbitP) { const a = u.orbitP.a + t * u.orbitP.sp; o.position.set(Math.cos(a) * u.orbitP.d, 0, Math.sin(a) * u.orbitP.d); }
     if (u.path) { const a = u.path.ph + t * u.path.sp; o.position.set(Math.cos(a) * u.path.r * .55, u.path.y + Math.sin(t * .7) * 3, Math.sin(a) * u.path.r); o.rotation.y = -a; }
     if (u.swarm) { u.swarm.forEach((s, i) => { const a = s.ph + t * s.sp; tmpV.set(Math.cos(a) * s.r * .5, s.y + Math.sin(t + i) * 2, Math.sin(a) * s.r); tmpQ.setFromAxisAngle(UPV, Math.atan2(-Math.sin(a) * .5, Math.cos(a)) + Math.PI); tmpM.compose(tmpV, tmpQ, one); o.setMatrixAt(i, tmpM); }); o.instanceMatrix.needsUpdate = true; }
