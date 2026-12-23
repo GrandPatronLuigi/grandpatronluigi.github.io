@@ -101,10 +101,11 @@ import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { loadTextures, makeModels } from "./carte-modeles.js?v=4";
+import { loadTextures, makeModels } from "./carte-modeles.js?v=5";
 import { loadEarthData, buildEarth, loadQualdiData, qualdiTerrain } from "./carte-terre.js?v=2";
 await loadTextures();
 
@@ -430,6 +431,7 @@ const K = 9, SS = 2.3, DENS = (K / 5.5) ** 2 * .6, BWk = BW * K, BDk = BD * K, T
     if (u.path) { u.path.r *= K; u.path.y *= SS; } if (u.orb) { u.orb.r *= K; u.orb.y *= SS; } if (u.float) u.float.y *= SS;
     if (u.swarm) u.swarm.forEach(z => { z.r *= K; z.y *= SS; }); if (u.debris) u.debris.forEach(d => { d.r *= K; d.y *= SS; d.s *= SS; }); }
   scene.fog.density = .00024; setHome(); camera.position.copy(HOME_POS); controls.target.copy(HOME_T);
+  shadowG.position.set(2600, -900, -3400); shadowG.scale.setScalar(170 / shadowG.userData.hole); shadowG.children.forEach(o => { if (o.userData.orb) { o.scale.multiplyScalar(.28); o.userData.orb.r = 34 + (o.userData.orb.r - 30) * 1.7; } });
   controls.maxDistance = 11000; camera.far = 30000; camera.near = 1; camera.updateProjectionMatrix();
   kjG.position.y = 1500; structures.forEach(g => { const n = g.userData.info && g.userData.info.name; if (n === "Les êtres uniques") g.position.y = 1500; if (n === "La Fratrie des Puissances") g.position.y = 1500 - 80 * SS; });
 }
@@ -940,8 +942,8 @@ REALMS.territoires = { title: "Les Territoires des Incarnations", kicker: "Codex
 REALMS.dimensions = { title: "Les Dimensions spéciales", kicker: "Hors de toute cartographie", page: "codex-chapitre-xxxi-dimensions-speciales", bg: 0x040208, fog: .003, hemi: .4, cam: V3(0, 60, 220), target: V3(0, 20, 0),
   intro: () => PAGES["codex-chapitre-xxxi-dimensions-speciales"].x,
   build(R) { const P0 = "codex-chapitre-xxxi-dimensions-speciales";
-    const om = MD.shadowHeart(1.7); om.userData.dist = 230; om.userData.core.userData.spinY = .004; animated.push(om.userData.core); { const m = MD.mCrystal(0x6a30d8, .9), rk = MD.mRock(0x5a4a7a); m.opacity = 1; for (let i = 0; i < 46; i++) { const o = i % 5 === 0 ? MD.at(MD.house(3, 3, 2.2, 0x7a6a98, 0x4a3a6a, 0x9a70ff, { plain: 1 }), 0, 0, 0) : i % 5 === 1 ? MD.hourglass() : i % 5 === 2 ? MD.book(3, 0x5a3a8a) : i % 2 ? MD.gem(rr(1, 2.2), rr(5, 11), m) : MD.rock(rr(1.6, 4), rk); if (i % 5 === 1) o.scale.setScalar(.35); o.userData.orb = { a: rr(0, 6.28), r: rr(44, 82), y: rr(-34, 34), sp: rr(.05, .16) }; animated.push(o); om.add(o); } }
-    R.spot({ name: "La Dimension des Ombres", page: P0, text: subText(P0, "Description", false) + "\n\n" + subText(P0, "Fonction fondamentale", false) + "\n\n" + subText(P0, "Propriété critique", false) }, om, -90, 30, 0, 60);
+    const om = MD.shadowHeart(1.7); om.userData.dist = 470; om.userData.core.scale.setScalar(2.1); om.userData.core.userData.spinY = .004; animated.push(om.userData.core); { const m = MD.mCrystal(0x6a30d8, .9), rk = MD.mRock(0x5a4a7a); m.opacity = 1; for (let i = 0; i < 46; i++) { const o = i % 5 === 0 ? MD.at(MD.house(3, 3, 2.2, 0x7a6a98, 0x4a3a6a, 0x9a70ff, { plain: 1 }), 0, 0, 0) : i % 5 === 1 ? MD.hourglass() : i % 5 === 2 ? MD.book(3, 0x5a3a8a) : i % 2 ? MD.gem(rr(1, 2.2), rr(5, 11), m) : MD.rock(rr(1.6, 4), rk); if (i % 5 === 1) o.scale.setScalar(.35); o.userData.orb = { a: rr(0, 6.28), r: rr(44, 82), y: rr(-34, 34), sp: rr(.05, .16) }; animated.push(o); om.add(o); } }
+    R.spot({ name: "La Dimension des Ombres", page: P0, text: subText(P0, "Description", false) + "\n\n" + subText(P0, "Fonction fondamentale", false) + "\n\n" + subText(P0, "Propriété critique", false) }, om, -230, 0, -190, 100);
     // La Réponse : une simple chaise en bois, seule dans le vide
     const WOOD = canvasTex(256, 256, (g, w, h) => { g.fillStyle = "#8a5a32"; g.fillRect(0, 0, w, h); for (let i = 0; i < 90; i++) { const y = rr(0, h); g.strokeStyle = `rgba(${rr(40, 90) | 0},${rr(20, 50) | 0},10,${rr(.15, .5)})`; g.lineWidth = rr(.5, 2.5); g.beginPath(); g.moveTo(0, y);
       for (let x = 0; x <= w; x += 16) g.lineTo(x, y + Math.sin(x * .03 + i) * rr(1, 4)); g.stroke(); } for (let k = 0; k < 3; k++) { const x = rr(30, w - 30), y = rr(30, h - 30); g.strokeStyle = "rgba(50,25,8,.6)"; for (let r = 2; r < 14; r += 2.5) { g.beginPath(); g.ellipse(x, y, r * 2.2, r * .8, 0, 0, 7); g.stroke(); } } });
@@ -1147,7 +1149,7 @@ const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const paras = s => String(s || "").split(/\n{2,}/).map(x => x.trim()).filter(Boolean).map(x => `<p>${esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\n/g, "<br>")}</p>`).join("");
 function fly(pos, target, dur = 1.6) { flyAnim = { p0: camera.position.clone(), t0: controls.target.clone(), p1: pos.clone(), t1: target.clone(), k: 0, dur, s: performance.now() }; controls.autoRotate = false; }
 function clearOn() { document.querySelectorAll(".lbl.on").forEach(e => e.classList.remove("on")); }
-function home() { stopTour(); if (curRealm) leaveRealm(); panel.classList.remove("open"); selPart = null; clearOn(); fly(HOME_POS, HOME_T, 2); setHash("");  }
+function home() { if (suck) return; stopTour(); if (curRealm) leaveRealm(); panel.classList.remove("open"); selPart = null; clearOn(); fly(HOME_POS, HOME_T, 2); setHash("");  }
 document.getElementById("close").onclick = () => { if (curRealm) { panel.classList.remove("open"); clearOn(); } else home(); };
 function worldPos(o) { const v = new THREE.Vector3(); o.getWorldPosition(v); return v; }
 function setHash(h) { history.replaceState(null, "", h ? "#" + h : location.pathname); }
@@ -1165,7 +1167,7 @@ function wire() {
   pbody.querySelectorAll("[data-rintro]").forEach(a => a.onclick = e => { e.preventDefault(); realmIntro(); });
   pbody.querySelectorAll("[data-leave]").forEach(a => a.onclick = e => { e.preventDefault(); home(); });
   panel.classList.add("open"); pbody.scrollTop = 0; panel.scrollTop = 0; }
-function select(info) {
+function select(info) { if (suck) return; if (info && info.shadow && !curRealm && info.el.classList.contains("on") && panel.classList.contains("open")) return enterRealm("dimensions");
   clearOn(); if (!info) return;
   if (info.R) { // un lieu à l'intérieur d'un lieu explorable
     if (curRealm !== info.R) enterRealm(info.R.key, true); info.el.classList.add("on");
@@ -1175,7 +1177,7 @@ function select(info) {
   if (curRealm) leaveRealm();
   if (info.kj || info.shadow || info.world) { selPart = null; info.el.classList.add("on");
     pbody.innerHTML = `<div class="k">${info.kj ? "Au-dessus de tout" : info.shadow ? "Hors des cinq parties" : "La Réalité"}</div><h2>${esc(info.name)}</h2>${pageLine(info)}${paras(info.text)}${exploreBtn(info)} ${goBtn(info)}`;
-    if (info.kj || info.shadow) { const c = worldPos(info.group); fly(c.clone().add(new THREE.Vector3(-40, 30, 120).multiplyScalar(info.shadow ? 2.1 : 2)), c); } else flyTo(info.group);
+    if (info.kj || info.shadow) { const c = worldPos(info.group); if (info.shadow) { fly(c.clone().add(new THREE.Vector3(300, 620, 2700).multiplyScalar(Math.max(1, 1.25 / camera.aspect))), c, 2); warmHole(); } else fly(c.clone().add(new THREE.Vector3(-80, 60, 240)), c); } else flyTo(info.group);
     setHash(info.page || ""); return wire(); }
   if (info.part && info.group) { const Pp = info.part; selPart = Pp; info.el.classList.add("on");
     pbody.innerHTML = `<div class="k">Partie ${Pp.num} · ${Pp.name}</div><h2>${esc(info.name)}</h2>${pageLine(info)}${paras(info.text)}${exploreBtn(info)} ${goBtn(info)}
@@ -1194,7 +1196,8 @@ function select(info) {
 const mainBg = scene.background.clone(), realmBar = document.getElementById("realmbar");
 function hideLabels(sc) { sc.traverse(o => { if (o.isCSS2DObject) o.element.style.display = "none"; }); }
 const rload = document.getElementById("rload");
-function enterRealm(key, silent) { stopTour(); const def = REALMS[key]; if (!def) return;
+function enterRealm(key, silent) { if (suck) { if (!noPlunge) return; } stopTour(); const def = REALMS[key]; if (!def) return;
+  if (key === "dimensions" && !silent && !curRealm && !noPlunge && !REDUCE.matches) return plunge();
   if (!def.R && (def.needs || !def._shown)) { def._shown = true; rload.textContent = `Chargement : ${def.title}…`; rload.classList.add("on");
     const go = () => setTimeout(() => { try { enterRealm(key, silent); } finally { rload.classList.remove("on"); } }, 40);
     if (def.needs) def.needs().then(() => { def.needs = null; go(); }, () => { rload.textContent = "Impossible de charger ce lieu. Vérifie ta connexion et réessaie."; setTimeout(() => rload.classList.remove("on"), 3000); def._shown = false; });
@@ -1268,7 +1271,8 @@ const sound = (() => { let ctx, g, o1, o2, f, lfo, on = false; const MOOD = { ho
     o1 = ctx.createOscillator(); o1.type = "sawtooth"; o2 = ctx.createOscillator(); o2.type = "triangle"; lfo = ctx.createOscillator(); lfo.frequency.value = .08; const lg = ctx.createGain(); lg.gain.value = 180;
     lfo.connect(lg); lg.connect(f.frequency); o1.connect(f); o2.connect(f); f.connect(g); g.connect(ctx.destination); o1.start(); o2.start(); lfo.start(); }
   function mood(k) { cur = MOOD[k] ? k : "home"; if (!ctx) return; const [fr, cut] = MOOD[cur], tt = ctx.currentTime; o1.frequency.setTargetAtTime(fr, tt, .8); o2.frequency.setTargetAtTime(fr * 1.5, tt, .8); f.frequency.setTargetAtTime(cut, tt, .8); }
-  return { get on() { return on; }, mood, toggle() { if (!ctx) init(); on = !on; ctx.resume(); g.gain.setTargetAtTime(on ? .05 : 0, ctx.currentTime, .4); mood(cur); } }; })();
+  function whoosh() { if (!on || !ctx) return; const n = ctx.currentTime, b = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = ctx.createBufferSource(), q = ctx.createBiquadFilter(), v = ctx.createGain(), o = ctx.createOscillator(), w = ctx.createGain(); s.buffer = b; q.type = "bandpass"; q.Q.value = 1.4; q.frequency.setValueAtTime(140, n); q.frequency.exponentialRampToValueAtTime(2600, n + 1.6); q.frequency.exponentialRampToValueAtTime(90, n + 2.8); v.gain.setValueAtTime(.001, n); v.gain.exponentialRampToValueAtTime(.32, n + 1.55); v.gain.exponentialRampToValueAtTime(.001, n + 2.9); s.connect(q); q.connect(v); v.connect(ctx.destination); s.start(n); s.stop(n + 3); o.frequency.setValueAtTime(110, n); o.frequency.exponentialRampToValueAtTime(26, n + 1.7); w.gain.setValueAtTime(.001, n); w.gain.exponentialRampToValueAtTime(.3, n + 1.5); w.gain.exponentialRampToValueAtTime(.001, n + 2.6); o.connect(w); w.connect(ctx.destination); o.start(n); o.stop(n + 2.7); }
+  return { get on() { return on; }, whoosh, mood, toggle() { if (!ctx) init(); on = !on; ctx.resume(); g.gain.setTargetAtTime(on ? .05 : 0, ctx.currentTime, .4); mood(cur); } }; })();
 
 /* -------- la mini-carte -------- */
 const mini = document.getElementById("mini"), mg = mini.getContext("2d");
@@ -1293,6 +1297,42 @@ renderer.domElement.addEventListener("pointermove", e => { if (e.buttons) return
   renderer.domElement.style.cursor = o ? "pointer" : "grab"; if (g !== hovered) { lit(hovered, false); lit(g, true); hovered = g; } });
 addEventListener("resize", () => { setHome(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); labels.setSize(innerWidth, innerHeight); });
 addEventListener("keydown", e => { if (e.key === "Escape") { if (curRealm) home(); else panel.classList.remove("open"); } });
+
+/* ================= Le plongeon dans le trou noir ================= */
+const warp = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uC: { value: new THREE.Vector2(.5, .5) }, uK: { value: 0 }, uB: { value: 0 }, uF: { value: 0 }, uT: { value: 0 }, uA: { value: 1 }, uS: { value: 1 } },
+  vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+  fragmentShader: `varying vec2 vUv; uniform sampler2D tDiffuse; uniform vec2 uC; uniform float uK, uB, uF, uT, uA, uS;
+    float h(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+    float n(vec2 p, float w){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); float a = mod(i.y, w), b = mod(i.y + 1., w); return mix(mix(h(vec2(i.x, a)), h(vec2(i.x + 1., a)), f.x), mix(h(vec2(i.x, b)), h(vec2(i.x + 1., b)), f.x), f.y); }
+    vec2 rot(vec2 q, float a){ float s = sin(a), c = cos(a); return mat2(c, s, -s, c) * q; }
+    void main(){ vec2 q = (vUv - uC) * vec2(uA, 1.); float r = length(q) + 1e-4; float tw = uK * 1.5 * exp(-r * 2.2) * uS; vec3 c = vec3(0.); float j = h(gl_FragCoord.xy + fract(uT) * 60.);
+      for (int i = 0; i < 12; i++) { float f = (float(i) + j) / 12.; float z = 1. - uS * uK * (.05 + .34 * f) * smoothstep(0., .5, r); vec2 s = rot(q, tw * (.6 + .5 * f)) * z; vec2 e = s * uK * .035; vec2 u = uC + s / vec2(uA, 1.), d = e / vec2(uA, 1.);
+        c += vec3(texture2D(tDiffuse, clamp(u + d, 0., 1.)).r, texture2D(tDiffuse, clamp(u, 0., 1.)).g, texture2D(tDiffuse, clamp(u - d, 0., 1.)).b); } c /= 12.;
+      float a = atan(q.y, q.x) / 6.28318 + .5 + tw * .12, l = log(r); float st = n(vec2(l * 1.3 + uT * 5. * uS, a * 90.), 90.) * n(vec2(l * 3. + uT * 9. * uS, a * 34.), 34.); st = smoothstep(.42, .82, st) * smoothstep(.1, .55, r) * uK * uK;
+      c += st * mix(vec3(.55, .16, 1.4), vec3(1.5, 1.1, 1.7), smoothstep(.6, .95, st)) * 1.5;
+      c *= 1. - uK * .3 * smoothstep(.55, 1.15, r);
+      float R = (1. - uB) * 1.5; float ed = r - R; c = mix(c, vec3(0.), uB > 0. ? 1. - smoothstep(-.02, .06, -ed) : 0.);
+      if (uB > 0.) c += vec3(1.1, .7, 1.6) * exp(-abs(ed + .02) * 42.) * smoothstep(0., .15, uB) + vec3(.9, .65, 1.4) * .0016 / (r * r + .0006) * smoothstep(.5, 1., uB);
+      c += uF * vec3(1.25, .95, 1.7) * (.35 + 1.4 * exp(-r * 2.4)); gl_FragColor = vec4(c, 1.); }` });
+warp.enabled = false; composer.insertPass(warp, composer.passes.length - 1);
+let suck = null, noPlunge = false; const REDUCE = matchMedia("(prefers-reduced-motion: reduce)");
+const plStyle = document.createElement("style"); plStyle.textContent = "header, #panel, #legend, #tools, #mini, #realmbar, .hint { transition: opacity .25s, transform .35s; } body.plonge header, body.plonge #panel, body.plonge #legend, body.plonge #tools, body.plonge #mini, body.plonge #realmbar, body.plonge .hint, body.plonge .lbl { opacity: 0 !important; pointer-events: none !important; }"; document.head.appendChild(plStyle);
+function plunge() { const c = worldPos(shadowG), U = shadowG.userData.hole * shadowG.scale.x, p = camera.position.clone().sub(c); stopTour(); flyAnim = null; controls.autoRotate = false; controls.enabled = false; document.body.classList.add("plonge");
+  suck = { ph: 0, s: performance.now(), c, U, d: p.length(), dir: p.normalize(), t0: controls.target.clone(), fov: camera.fov, near: camera.near, orb: shadowG.children.filter(o => o.userData.orb).map(o => [o.userData.orb, o.userData.orb.r, o.userData.orb.y, o.scale.x, o]) }; warp.enabled = true; sound.whoosh(); }
+function endPlunge() { if (!suck) return; camera.fov = suck.fov; camera.near = suck.near; camera.up.set(0, 1, 0); camera.updateProjectionMatrix(); suck.orb.forEach(([u, r, y, s, o]) => { u.r = r; u.y = y; o.scale.setScalar(s); }); warp.enabled = false; controls.enabled = true; suck = null; document.body.classList.remove("plonge"); }
+const PV = new THREE.Vector3(), PW = new THREE.Vector3(), PC = new THREE.Vector3();
+function plungeStep(t) { const S = suck, now = performance.now(), u = warp.uniforms, E = x => x * x * (3 - 2 * x), cl = x => Math.max(0, Math.min(1, x)); u.uA.value = camera.aspect; u.uT.value = (now - S.t00 || (S.t00 = now, 0)) / 1000;
+  if (S.ph === 0) { const k = cl((now - S.s) / 1500), e = Math.pow(k, 2), dist = S.d * Math.pow(1.75 * S.U / S.d, e), an = 2.6 * e; /* la spirale se resserre, le champ de vision s'ouvre */
+    PV.copy(S.dir).applyAxisAngle(UPV, an); PV.y *= 1 - .55 * e; PV.normalize(); camera.position.copy(S.c).addScaledVector(PV, dist); const sh = Math.pow(k, 5) * S.U * .035; camera.position.x += Math.sin(now * .09) * sh; camera.position.y += Math.cos(now * .117) * sh;
+    PW.copy(S.t0).lerp(S.c, E(cl(k * 3))); camera.lookAt(PW); camera.rotateZ(-1.15 * e); camera.fov = S.fov + 58 * Math.pow(k, 3); camera.near = 1; camera.updateProjectionMatrix(); camera.updateMatrixWorld(); PC.copy(S.c).project(camera); u.uC.value.set(cl(PC.x * .5 + .5), cl(PC.y * .5 + .5));
+    S.orb.forEach(([o, r, y, s, m]) => { const q = 1 - .9 * E(cl(k * 1.25)); o.r = r * q; o.y = y * q; o.a += .09 * k * k; m.scale.setScalar(s * (.25 + .75 * q)); });
+    u.uS.value = 1; u.uK.value = Math.pow(k, 1.8); u.uB.value = Math.pow(cl((k - .8) / .2), 1.4); u.uF.value = 0; if (k >= 1) { S.ph = 1; S.n = 0; } }
+  else if (S.ph === 1) { u.uB.value = 1; u.uK.value = 0; if (++S.n === 2) { noPlunge = true; REALMS.dimensions._shown = true; try { enterRealm("dimensions"); } finally { noPlunge = false; } flyAnim = null; const sp = curRealm.spots[0]; S.c2 = worldPos(sp.group); S.def = curRealm.def; S.ph = 2; S.n = 0; S.s = 0; S.orb.forEach(([o, r, y, s, m]) => { o.r = r; o.y = y; m.scale.setScalar(s); }); S.orb = []; place(0); } }
+  else { if (++S.n === 2) S.s = now; const k = S.n < 2 ? 0 : cl((now - S.s) / 1050); place(k); if (k >= 1) { const d = S.def; endPlunge(); camera.position.copy(d.cam); controls.target.copy(d.target); controls.update(); } }
+  function place(k) { const d = S.def, e = 1 - Math.pow(1 - k, 3.2), U2 = 20; PV.copy(d.cam).sub(S.c2); const L = PV.length(); PV.normalize().applyAxisAngle(UPV, -1.5 * (1 - e)); camera.position.copy(S.c2).addScaledVector(PV, 1.8 * U2 + (L - 1.8 * U2) * e); PW.copy(S.c2).lerp(d.target, E(cl(k * 1.15))); camera.lookAt(PW); camera.rotateZ(.9 * (1 - e)); camera.fov = S.fov + 62 * Math.pow(1 - e, 1.4); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); PC.copy(S.c2).project(camera); u.uC.value.set(cl(PC.x * .5 + .5), cl(PC.y * .5 + .5));
+    u.uS.value = -1; u.uK.value = .85 * Math.pow(1 - k, 2); u.uB.value = 1 - cl(k * 7 + (S.n < 2 ? 0 : .02)); u.uF.value = S.n < 2 ? 0 : 1.05 * Math.pow(1 - k, 7); } }
+/* on prépare l'intérieur dès que le trou noir est choisi, pour que l'entrée soit fluide */
+function warmHole() { if (REALMS.dimensions.R || warmHole.t) return; warmHole.t = setTimeout(() => { warmHole.t = 0; if (suck || curRealm) return; const R = makeRealm("dimensions"); try { renderer.compile(R.scene, camera); } catch (e) { } }, 1900); }
 
 /* ================= Animation ================= */
 const clock = new THREE.Clock(), tmpM = new THREE.Matrix4(), tmpQ = new THREE.Quaternion(), tmpV = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), tmpW = new THREE.Vector3();
@@ -1337,12 +1377,13 @@ function loop() {
     /* les noms des lieux s'affichent quand on s'approche ou quand leur partie est choisie */
     if (frame % 6 === 0) declutter(); cullDetails();
     if (frame % 4 === 0) drawMini(); }
-  MD.tick(t); updateShadow(); if (curRealm && frame % 6 === 0) declutterR(); controls.update(); composer.render(); labels.render(curRealm ? curRealm.scene : scene, camera); requestAnimationFrame(loop);
+  MD.tick(t); updateShadow(); if (curRealm && frame % 6 === 0) declutterR(); if (suck) plungeStep(t); else controls.update(); composer.render(); labels.render(curRealm ? curRealm.scene : scene, camera); requestAnimationFrame(loop);
 }
 loop();
 buildIndex(); setTimeout(() => document.querySelectorAll(".hint").forEach(h => h.classList.add("off")), 14000); window.__dbg = { camera, controls, renderer, scene, get realm() { return curRealm; } };
 { const missing = Object.keys(PAGES).filter(k => !BYPAGE[k] && !OVERVIEW[k] && !Object.values(REALMS).some(d => d.page === k)); console.log(`[carte] ${Object.keys(PAGES).length - missing.length}/${Object.keys(PAGES).length} pages sur la carte`, missing); }
-function readHash() { const h = decodeURIComponent(location.hash.slice(1)); if (!h) return; if (h.startsWith("realm:")) return enterRealm(h.slice(6)); goPage(h); }
+function readHash() { noPlunge = true; try { readHash2(); } finally { noPlunge = false; } }
+function readHash2() { const h = decodeURIComponent(location.hash.slice(1)); if (!h) return; if (h.startsWith("realm:")) return enterRealm(h.slice(6)); goPage(h); }
 addEventListener("hashchange", readHash); setTimeout(readHash, 300);
 console.log("[carte] prête en " + (performance.now() | 0) + " ms"); setTimeout(() => loadEarthData().catch(() => {}), 5000); setTimeout(() => loadQualdiData().catch(() => {}), 9000); const ld = document.getElementById("loading"); ld.style.opacity = 0; setTimeout(() => ld.remove(), 700);
 </script>
