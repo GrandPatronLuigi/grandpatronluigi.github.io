@@ -105,7 +105,7 @@ import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
-import { loadTextures, makeModels } from "./carte-modeles.js?v=5";
+import { loadTextures, makeModels } from "./carte-modeles.js?v=6";
 import { loadEarthData, buildEarth, loadQualdiData, qualdiTerrain } from "./carte-terre.js?v=2";
 await loadTextures();
 
@@ -395,14 +395,14 @@ register(shadowG, SHADOW, new THREE.Vector3(0, 40, 0)); SHADOW.el.classList.add(
 /* ================= KJ, au-dessus de toute la réalité ================= */
 const kjG = MD.kjStar(); kjG.position.set(0, 175, -170); scene.add(kjG);
 const KJ = { name: "KJ", text: "All of reality was created by KJ, supreme entity prior to everything. He is one of the rare unique beings.", link: "index.html#codex-chapitre-i-l-origine-de-kj", kj: true };
-register(kjG, KJ, new THREE.Vector3(0, 30, 0)); KJ.el.classList.add("big", "always"); KJ.el.innerHTML = `<small>Creator of reality</small>KJ`;
+register(kjG, KJ, new THREE.Vector3(0, 43, 0)); KJ.el.classList.add("big", "always"); KJ.el.innerHTML = `<small>Creator of reality</small>KJ`;
 
 /* ---- La Réalité ---- */
 { const ste = MD.stele(PARTS.map(q => q.color)); const tr = textSprite("REALITY", "#e6c46a", 4); tr.position.set(0, 43, 0); ste.add(tr); ste.position.set(0, -14, BD / 2 + 40); ste.add(MD.at(MD.island(40, 26, 18, 0x5a5068, 0x6a5f80), 0, -.4, 0)); regWorld(ste, { name: "The five parts", page: "realite-les-cinq-parties" }, new THREE.Vector3(0, 48, 0));
   const pil = new THREE.Group(); PARTS.forEach(Pp => { const h = [0, 40, 32, 24, 16, 8][Pp.rank], c = new THREE.Group(), m = std(0x4a4454, Pp.color, .12, { map: TX.stone, bumpMap: TX.stone, roughness: .5 }); c.add(MD.LA([[3.4, 0], [3.4, 1], [2.6, 1.6], [2.2, h * .94], [3, h * .97], [3, h], [0, h]], m, 0, 0, 0, 8), MD.at(MD.gemCluster(4, .7, 4, MD.mCrystal(Pp.color, 1), .7), 0, h, 0)); for (let k = 1; k < 6 - Pp.rank + 1; k++) c.add(MD.TO(2.6, .14, glow(Pp.color), 0, h * k / (7 - Pp.rank), 0, true, Math.PI * 2, 8)); c.position.set(Pp.group.position.x, -4, BD / 2 + 14); c.userData.info2 = 1; pil.add(c); const n = textSprite(ORD[Pp.rank], "#ffffff", 4); n.position.set(Pp.group.position.x, h + 5, BD / 2 + 14); pil.add(n); });
   regWorld(pil, { name: "The power ranking", page: "realite-le-classement-de-puissance" }, new THREE.Vector3(0, 52, BD / 2 + 14));
   const mir = new THREE.Group(); for (let i = 0; i < 5; i++) { const m = MD.mirror(PARTS[i].color); m.position.set(Math.sin(i * 1.25) * 9, 6 + i * 9, Math.cos(i * 1.25) * 9); m.rotation.y = i * 1.25; mir.add(m); } mir.add(MD.island(30, 30, 16, 0x5a5068, 0x7a6f98)); mir.position.set(-TOTAL / 2 - 46, 10, 0); mir.userData.spinY = .001; animated.push(mir); regWorld(mir, { name: "The versions", page: "realite-les-versions" }, new THREE.Vector3(0, 56, 0));
-  const un = new THREE.Group(); [["KJ", 0xffe0a0], ["KJ's siblings", 0xff8ac8], ["Incarnations", 0xffd070], ["Lower Inc.", 0x9ac8ff], ["Yyagurmon", 0xa040ff], ["Isis", 0x8ad0ff], ["Isidora", 0xff3a5a], ["Grand Patron Luigi", 0xffd700]].forEach(([n, c], i) => { const a = i / 8 * Math.PI * 2, sg = MD.seal(c, 3 + i); sg.position.set(Math.cos(a) * 58, Math.sin(a) * 58, 0); un.add(sg); const tx = textSprite(n, "#" + c.toString(16).padStart(6, "0"), 3); tx.position.copy(sg.position).add(new THREE.Vector3(0, -6, 0)); un.add(tx); }); un.position.copy(kjG.position); regWorld(un, { name: "The unique beings", page: "realite-les-etres-uniques" }, new THREE.Vector3(0, 68, 0));
+  const un = new THREE.Group(); [["KJ", 0xff2a3a], ["KJ's siblings", 0xff8ac8], ["Incarnations", 0xffd070], ["Lower Inc.", 0x9ac8ff], ["Yyagurmon", 0xa040ff], ["Isis", 0x8ad0ff], ["Isidora", 0xff3a5a], ["Grand Patron Luigi", 0xffd700]].forEach(([n, c], i) => { const a = i / 8 * Math.PI * 2, sg = MD.seal(c, 3 + i); sg.position.set(Math.cos(a) * 58, Math.sin(a) * 58, 0); un.add(sg); const tx = textSprite(n, "#" + c.toString(16).padStart(6, "0"), 3); tx.position.copy(sg.position).add(new THREE.Vector3(0, -6, 0)); un.add(tx); }); un.position.copy(kjG.position); regWorld(un, { name: "The unique beings", page: "realite-les-etres-uniques" }, new THREE.Vector3(0, 68, 0));
   const fra = new THREE.Group(); [["JK", 0x1a2a6a], ["Void", 0x4a4a52], ["Kuj", 0xffffff], ["KKJ", 0xff8ac8]].forEach(([n, c], i) => { const gl = c === 0x1a2a6a ? 0x4a6aff : c, o = new THREE.Mesh(new THREE.SphereGeometry(4, 40, 28), new THREE.MeshStandardMaterial({ color: c, map: TX.marble, emissive: c, emissiveIntensity: .5, roughness: .4 })); o.position.set(i * 15 - 22, 0, 0); o.userData.spinY = .004; animated.push(o); const rm = new THREE.Mesh(new THREE.SphereGeometry(4.8, 36, 24), MD.rimM(gl, 1.8, 1.6)); rm.position.copy(o.position); const tr2 = MD.TO(6.4, .1, glow(gl), i * 15 - 22, 0, 0); tr2.rotation.x = 1.2 + i * .2; fra.add(o, rm, tr2, MD.at(halo(gl, 17, .5), i * 15 - 22, 0, 0)); const tx = textSprite(n, "#ffffff", 3); tx.position.set(i * 15 - 22, -7.4, 0); fra.add(tx); });
   fra.position.copy(kjG.position).add(new THREE.Vector3(0, -48, 40)); regWorld(fra, { name: "The Siblings of Powers", page: "codex-chapitre-ii-la-fratrie-des-puissances" }, new THREE.Vector3(0, 9, 0));
   const fw = new THREE.Group(); for (let i = 1; i < 5; i++) { const w = new THREE.Mesh(new THREE.PlaneGeometry(BD * 1.02, 34), MD.curtainM(0xffd98a, { sp: .1, op: .34, nx: 70, up: 1 })); w.rotation.y = Math.PI / 2; w.position.set(-TOTAL / 2 + i * BS, 15, 0); fw.add(w); } regWorld(fw, { name: "The borders of reality", page: "realite-les-frontieres-de-la-realite" }, new THREE.Vector3(-TOTAL / 2 + BS, 30, -BD / 2)); fw.userData.stretch = true;
@@ -1219,7 +1219,7 @@ function realmIntro() { if (curRealm.def.secret) return secretIntro(); const R =
 /* -------- la légende -------- */
 const legend = document.getElementById("legend");
 PARTS.forEach(Pp => { const b = document.createElement("button"); b.style.setProperty("--c", "#" + Pp.color.toString(16).padStart(6, "0")); b.textContent = `${Pp.num} · ${Pp.name}`; b.onclick = () => select({ part: Pp }); legend.appendChild(b); });
-[["KJ", "#ffe0a0", KJ], ["Shadow Dimension", "#8a40ff", SHADOW]].forEach(([t, c, info]) => { const b = document.createElement("button"); b.style.setProperty("--c", c); b.textContent = t; b.onclick = () => select(info); legend.appendChild(b); });
+[["KJ", "#ff2a3a", KJ], ["Shadow Dimension", "#8a40ff", SHADOW]].forEach(([t, c, info]) => { const b = document.createElement("button"); b.style.setProperty("--c", c); b.textContent = t; b.onclick = () => select(info); legend.appendChild(b); });
 { const b = document.createElement("button"); b.className = "reset"; b.textContent = "Overview"; b.onclick = home; legend.appendChild(b); }
 
 /* -------- la barre d'outils -------- */
@@ -1298,6 +1298,8 @@ renderer.domElement.addEventListener("pointermove", e => { if (e.buttons) return
 addEventListener("resize", () => { setHome(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight); labels.setSize(innerWidth, innerHeight); });
 addEventListener("keydown", e => { if (e.key === "Escape") { if (curRealm) home(); else panel.classList.remove("open"); } });
 
+/* l'œil de KJ suit celui qui le regarde */
+const kjE = new THREE.Vector3(); dragons.push({ fn: () => { kjE.copy(camera.position); kjE.y = kjG.position.y + (kjE.y - kjG.position.y) * .5; kjG.userData.oeil.lookAt(kjE); } });
 /* ================= Zone cachée, au-delà de KJ ================= */
 const SEC = {"k": "Beyond KJ · hidden zone", "t": "The Secret of Grand Patron Luigi", "q": "How did Grand Patron Luigi become KJ's equal?", "l": ["He received his power from a higher being: **his father**.", "KJ is not the origin of everything. The true creators are **the Grand Patron Luigi family**. They are the ones who created reality.", "And their son? He just went into the Codex... **because he felt like it**."], "b": "← Back to the map of reality"};
 REALMS.secret = { secret: true, title: SEC.t, kicker: SEC.k, page: "~", bg: 0x0a0704, fog: .0006, hemi: .5, sun: 0xffe6b0, sunI: 1.3, cam: V3(0, 26, 178), target: V3(0, 34, -20), intro: () => "",
