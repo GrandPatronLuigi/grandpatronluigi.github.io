@@ -134,7 +134,7 @@ window.FX = (function () {
 
   /* ---------- le décor 3D ---------- */
   const stage = (function () {
-    const cv = $("#stage"), home = cv.parentNode, LOOK = { codex: 1, qualdi: 2, dieux: 3, realite: 4 }, look = () => list[0] && list[0].y0 || 0; let cur = null, old = null, swapT = 0, host = null, gl = null, P = {}, mode = "", list = [], raf = 0, scale = .72, tm = 0, last = 0, slow = 0, cnt = 0, mx = 0, my = 0, tx = 0, ty = 0, dive = 0, holdE = false, half = false, tick = 0, dead = false;
+    const cv = $("#stage"), home = cv.parentNode, LOOK = { codex: 1, qualdi: 2, dieux: 3, realite: 0 }, look = () => list[0] && list[0].y0 || 0; let cur = null, old = null, swapT = 0, host = null, gl = null, P = {}, mode = "", list = [], raf = 0, scale = .72, tm = 0, last = 0, slow = 0, cnt = 0, mx = 0, my = 0, tx = 0, ty = 0, dive = 0, holdE = false, half = false, tick = 0, dead = false;
     function boot() { if (gl || dead) return !!gl; gl = mkGL(cv, { alpha: false }); if (!gl) { dead = true; root.classList.add("nogl"); return false; } gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); return true; }
     cv.addEventListener("webglcontextlost", e => { e.preventDefault(); P = {}; cancelAnimationFrame(raf); }); cv.addEventListener("webglcontextrestored", () => { gl = null; if (boot()) kick(); });
     function get(n) { if (!P[n]) { const ks = Object.keys(P); if (ks.length > 18) { const k = ks.find(k => k[1] === ":" && k !== n); if (k) { gl.deleteProgram(P[k]); delete P[k]; } } const em = n.slice(0, 2) === "e:"; P[n] = prog(gl, HEAD + (em ? FXP.src(n.slice(2)) : SC[n].src) + TAIL.replace("TINT", em ? "c3" : SC[n].tint)); } return P[n]; }
@@ -191,11 +191,11 @@ window.FX = (function () {
     return { go, init, busy: () => !!busy };
   })();
 
-  /* Chaque monde a son passage : cases d'encre, page qui tourne, clap de cinéma, chargement de jeu */
+  /* Chaque monde a son passage : cases d'encre, page de grimoire, clap de cinéma, pages de roman */
   const pass = (function () {
     let busy = false; const NAMES = { codex: 7, qualdi: 1, dieux: 2, realite: 0 };
-    function go(u, name, cb) { if (busy || !on || !(u in NAMES)) return false; busy = true; const d = document.createElement("div"); d.className = "pass pass-" + u; d.setAttribute("aria-hidden", "true"); let h = ""; if (u === "codex") h = Array.from({ length: 7 }, (_, i) => `<i style="--i:${i}"></i>`).join("") + `<b></b>`; else if (u === "qualdi") h = `<i class="pg1"></i><i class="pg2"></i><b></b>`; else if (u === "dieux") h = `<i></i><i></i><b></b>`; else { const c = Math.ceil(innerWidth / 90), r = Math.ceil(innerHeight / 90); d.style.setProperty("--c", c); h = Array.from({ length: c * r }, () => `<i style="--i:${Math.random().toFixed(2)}"></i>`).join("") + `<b></b>`; }
-      d.innerHTML = h; d.lastElementChild.textContent = name; document.body.appendChild(d); let st = 0; const T = u === "dieux" ? 1150 : u === "qualdi" ? 950 : 760, OUT = 900; const mid = () => { if (st) return; st = 1; cb(); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("out"))); setTimeout(end, OUT); }, end = () => { if (st === 2) return; if (!st) { st = 1; cb(); } st = 2; busy = false; d.remove(); removeEventListener("keydown", sk); };
+    function go(u, name, cb) { if (busy || !on || !(u in NAMES)) return false; busy = true; const d = document.createElement("div"); d.className = "pass pass-" + u; d.setAttribute("aria-hidden", "true"); let h = ""; if (u === "codex") h = Array.from({ length: 7 }, (_, i) => `<i style="--i:${i}"></i>`).join("") + `<b></b>`; else if (u === "qualdi") h = `<i class="pg1"></i><i class="pg2"></i><b></b>`; else if (u === "dieux") h = `<i></i><i></i><b></b>`; else h = `<i class="pg1"></i><i class="pg2"></i><i class="pg3"></i><b></b>`;
+      d.innerHTML = h; d.lastElementChild.textContent = name; document.body.appendChild(d); let st = 0; const T = u === "dieux" ? 1150 : u === "codex" ? 760 : 1000, OUT = 900; const mid = () => { if (st) return; st = 1; cb(); requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add("out"))); setTimeout(end, OUT); }, end = () => { if (st === 2) return; if (!st) { st = 1; cb(); } st = 2; busy = false; d.remove(); removeEventListener("keydown", sk); };
       const sk = e => { if (e.key === "Escape") end(); }; setTimeout(mid, T); d.addEventListener("pointerdown", end); addEventListener("keydown", sk); return true; }
     return { go, busy: () => busy };
   })();

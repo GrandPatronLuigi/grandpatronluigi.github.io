@@ -135,7 +135,7 @@ window.FXP = (function () {
   /* page | emblème | ambiance | arrivée | trois couleurs | titre */
   const T = {}; `realite-les-cinq-parties|=realite||||||gold
 realite-le-classement-de-puissance|piliers|1|5|e6c46a|8a6a2a|ffd98a|rise
-realite-les-versions|cubes|0|2|b9a4ff|6a5acd|ffe0a0|glitch
+realite-les-versions|cubes|0|2|b9a4ff|6a5acd|ffe0a0|rise
 realite-les-etres-uniques|oeil|1|0|e0a83a|a87820|ff8a3a|gold
 realite-les-frontieres-de-la-realite|portail|10|7|6a78d8|c9a24a|b48cff|wave
 qualdi-l-univers-et-la-magie|=qualdi||||||wave
