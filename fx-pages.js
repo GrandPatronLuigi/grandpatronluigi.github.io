@@ -272,6 +272,7 @@ codex-t7-c4|epees|1|5|78788a|b04a30|ffa060|rise
 codex-tome-8|portail|7|7|b83a3a|c9a24a|ff8a70|boom
 codex-t8-c1|portail|3|7|3ab0b8|c0d8e0|8afff8|wave
 codex-t8-c2|camp|7|3|c86a2a|78807a|ff9a3a|burn
+mods|cube|1|2|4f9d48|8a6236|b6ff8c|rise
 codex-quiz|question|1|1|d6323f|d9b45b|ffd070|gold
 dieux-le-monde-avant-la-guerre|temple|0|5|e8c878|c8a050|fff0c0|gold
 dieux-les-religions|bougie|1|3|d9b45b|a87a30|ffd88a|rise
