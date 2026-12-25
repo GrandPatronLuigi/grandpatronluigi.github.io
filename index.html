@@ -169,7 +169,10 @@ main { position: relative; z-index: 1; }
 .home .comments { margin-top: 8px; }
 
 .langsel { margin-right: 12px; }
-#sonBtn + #sonVol + .bgbtn { margin-left: 0; } #sonVol { width: 74px; accent-color: var(--gold, #d9b45b); cursor: pointer; } #sonVol[hidden] { display: none; }
+#rndBtn + .bgbtn, #sonBtn + #sonVol + .bgbtn { margin-left: 0; }
+[data-rnd] .dice { display: inline-block; } [data-rnd]:hover .dice { animation: dice .7s ease; } @keyframes dice { to { transform: rotate(360deg); } } @media (prefers-reduced-motion: reduce) { [data-rnd]:hover .dice { animation: none; } }
+.rndbig { justify-self: start; font-family: var(--ui); font-size: 17px; letter-spacing: .04em; color: var(--ink); background: var(--surface); border: 1px solid var(--accent); border-radius: 999px; padding: 11px 22px; cursor: pointer; } .rndbig:hover { background: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
+@media (max-width: 480px) { .toc-btn:not([hidden]) + .brand #brandTxt { display: none; } } #sonVol { width: 74px; accent-color: var(--gold, #d9b45b); cursor: pointer; } #sonVol[hidden] { display: none; }
 @media (max-width: 900px) { #sonVol { display: none; } }
 @media (max-width: 480px) { header.top { column-gap: 7px !important; } header.top .bgbtn { padding: 5px 7px; margin-right: 0; } header.top .langsel { margin-right: 0; } header.top .langsel select { max-width: 72px; padding: 5px 4px; } }
 .bgbtn { margin-left: auto; margin-right: 8px; font-family: var(--ui); font-size: 14px; letter-spacing: .04em; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
@@ -365,6 +368,7 @@ a.lockcard{grid-column:1/-1}
 <header class="top">
   <button class="toc-btn" id="tocBtn" type="button" aria-controls="side" aria-expanded="false" hidden>Sommaire</button>
   <a class="brand" href="#accueil"><span id="brandTxt">Recueil de</span> <b>GPL</b></a>
+  <button class="bgbtn" id="rndBtn" type="button" data-rnd></button>
   <button class="bgbtn" id="sonBtn" type="button" aria-pressed="false"></button><input id="sonVol" type="range" min="0.05" max="1" step="0.05" hidden>
   <button class="bgbtn" id="bgBtn" type="button" aria-controls="bgPanel" aria-expanded="false"></button>
   <label class="langsel"><span class="sr" id="langLbl">Langue</span><select id="langSel" aria-labelledby="langLbl"></select></label>
@@ -466,6 +470,19 @@ a.lockcard{grid-column:1/-1}
     tocBtn.hidden = (u === "home");
   }
 
+  /* « Surprends-moi » : une page au hasard parmi tous les univers, sans retomber sur les dernières tirées */
+  const RND = { fr: ["Surprends-moi", "Ouvrir une page au hasard"], en: ["Surprise me", "Open a random page"], es: ["Sorpréndeme", "Abrir una página al azar"], it: ["Sorprendimi", "Aprire una pagina a caso"], de: ["Überrasch mich", "Eine zufällige Seite öffnen"], ru: ["Удиви меня", "Открыть случайную страницу"] };
+  const rndText = () => `<span class="dice" aria-hidden="true">🎲</span> ${(RND[LANG] || RND.en)[0]}`;
+  let rndSeen = [];
+  function surprise() {
+    const here = decodeURIComponent(location.hash.slice(1));
+    const all = DATA.order.flatMap(u => index[u]).filter(s => !isLocked(s.gref) && s.id !== here), fresh = all.filter(s => !rndSeen.includes(s.id));
+    const pick = fresh[Math.floor(Math.random() * fresh.length)];
+    rndSeen = [...rndSeen, pick.id].slice(-30);
+    query = ""; location.hash = pick.id;
+  }
+  document.addEventListener("click", e => { if (e.target.closest("[data-rnd]")) surprise(); });
+
   function renderHome() {
     setUniverse("home");
     document.title = T("title");
@@ -483,6 +500,7 @@ a.lockcard{grid-column:1/-1}
     app.innerHTML = `<section class="home">
       <h1>${T("title")}</h1>
       <p>${T("home_p")}</p>
+      <button class="rndbig" type="button" data-rnd>${rndText()}</button>
       <div class="cats"><section class="cat"><h2>${T("my_univ")}</h2><p>${T("univ_p")}</p>
       <div class="worlds">${DATA.order.map(card).join("")}</div></section>
       <section class="cat mapcat">${(() => { const m = (MAPT[LANG] || MAPT.fr); return `<h2>${m[0]}</h2><p>${m[1]}</p>
@@ -835,6 +853,7 @@ a.lockcard{grid-column:1/-1}
 
   /* Ciel animé : un décor différent selon l'univers, le personnage, le lieu ou le chapitre */
   const sky = (function () {
+    const P2 = CanvasRenderingContext2D.prototype, arc0 = P2.arc; P2.arc = function (x, y, r, ...o) { return arc0.call(this, x, y, r > 0 ? r : 0, ...o); }; /* un rayon négatif arrêtait le décor */
     const c = document.getElementById("sky"), ctx = c.getContext("2d");
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const R = Math.random, TAU = 6.2832;
@@ -1589,7 +1608,7 @@ a.lockcard{grid-column:1/-1}
   bgBtn.addEventListener("click", () => toggleBg(bgPanel.hidden));
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !bgPanel.hidden) toggleBg(false); });
   document.addEventListener("click", e => { if (bgPanel.hidden) return; const p = e.composedPath(); if (!p.includes(bgPanel) && !p.includes(bgBtn)) toggleBg(false); });
-  function bgLabel() { bgBtn.innerHTML = `<span aria-hidden="true">🎨</span><span class="bgtxt">${BT("btn")}</span>`; bgBtn.title = BT("title"); sonLabel(); }
+  function bgLabel() { bgBtn.innerHTML = `<span aria-hidden="true">🎨</span><span class="bgtxt">${BT("btn")}</span>`; bgBtn.title = BT("title"); sonLabel(); const rb = document.getElementById("rndBtn"), rt = RND[LANG] || RND.en; rb.innerHTML = `<span class="dice" aria-hidden="true">🎲</span>`; rb.title = rt[0]; rb.setAttribute("aria-label", rt[0] + " : " + rt[1]); }
 
   /* Sons d'ambiance : coupés au départ, le choix est gardé en mémoire */
   const SONT = { fr: ["Son", "Activer les sons d'ambiance", "Couper les sons d'ambiance", "Volume"], en: ["Sound", "Turn on ambient sounds", "Turn off ambient sounds", "Volume"], es: ["Sonido", "Activar los sonidos de ambiente", "Quitar los sonidos de ambiente", "Volumen"], it: ["Audio", "Attiva i suoni d'ambiente", "Disattiva i suoni d'ambiente", "Volume"], de: ["Ton", "Umgebungsgeräusche einschalten", "Umgebungsgeräusche ausschalten", "Lautstärke"], ru: ["Звук", "Включить звуки окружения", "Выключить звуки окружения", "Громкость"] };
