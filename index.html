@@ -172,6 +172,12 @@ main { position: relative; z-index: 1; }
 #rndBtn + .bgbtn, #sonBtn + #sonVol + .bgbtn { margin-left: 0; }
 [data-rnd] .dice { display: inline-block; } [data-rnd]:hover .dice { animation: dice .7s ease; } @keyframes dice { to { transform: rotate(360deg); } } @media (prefers-reduced-motion: reduce) { [data-rnd]:hover .dice { animation: none; } }
 .rndbig { justify-self: start; font-family: var(--ui); font-size: 17px; letter-spacing: .04em; color: var(--ink); background: var(--surface); border: 1px solid var(--accent); border-radius: 999px; padding: 11px 22px; cursor: pointer; } .rndbig:hover { background: color-mix(in srgb, var(--accent) 22%, var(--surface)); }
+.reel { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: rgba(5,4,10,.72); backdrop-filter: blur(7px); cursor: pointer; animation: rin .25s ease; transition: opacity .36s ease; } .reel.out { opacity: 0; pointer-events: none; } @keyframes rin { from { opacity: 0; } }
+.reelwin { position: relative; width: min(620px, 92vw); height: min(560px, 76vh); overflow: hidden; -webkit-mask: linear-gradient(transparent, #000 26%, #000 74%, transparent); mask: linear-gradient(transparent, #000 26%, #000 74%, transparent); }
+.reelwin > i { position: absolute; inset: calc(50% - 56px) 0; border: 1px solid rgba(255,255,255,.35); border-left-width: 4px; border-right-width: 4px; border-radius: 16px; pointer-events: none; transition: opacity .3s; } .reel.won .reelwin > i { opacity: 0; }
+.strip { will-change: transform; } .rc { height: 112px; padding: 6px 8px; box-sizing: border-box; transition: opacity .35s; } .rc > div { height: 100%; box-sizing: border-box; padding: 0 22px; display: flex; flex-direction: column; justify-content: center; gap: 6px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); border-left: 5px solid var(--c); background: color-mix(in srgb, var(--c) 13%, #100e18); transition: transform .4s cubic-bezier(.2,1.6,.4,1), box-shadow .4s, background .4s; }
+.rc small { font-family: var(--ui); font-size: 13px; letter-spacing: .06em; color: var(--c); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rc b { font-family: var(--display, inherit); font-weight: 600; font-size: clamp(18px, 3.4vw, 24px); line-height: 1.2; color: #f6f1e6; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.reel.won .rc:not(.win) { opacity: .18; } .rc.win > div { transform: scale(1.03); background: color-mix(in srgb, var(--c) 30%, #100e18); box-shadow: 0 0 46px color-mix(in srgb, var(--c) 65%, transparent); }
 @media (max-width: 480px) { .toc-btn:not([hidden]) + .brand #brandTxt { display: none; } } #sonVol { width: 74px; accent-color: var(--gold, #d9b45b); cursor: pointer; } #sonVol[hidden] { display: none; }
 @media (max-width: 900px) { #sonVol { display: none; } }
 @media (max-width: 480px) { header.top { column-gap: 7px !important; } header.top .bgbtn { padding: 5px 7px; margin-right: 0; } header.top .langsel { margin-right: 0; } header.top .langsel select { max-width: 72px; padding: 5px 4px; } }
@@ -475,11 +481,33 @@ a.lockcard{grid-column:1/-1}
   const rndText = () => `<span class="dice" aria-hidden="true">🎲</span> ${(RND[LANG] || RND.en)[0]}`;
   let rndSeen = [];
   function surprise() {
+    if (spinning) return;
     const here = decodeURIComponent(location.hash.slice(1));
     const all = DATA.order.flatMap(u => index[u]).filter(s => !isLocked(s.gref) && s.id !== here), fresh = all.filter(s => !rndSeen.includes(s.id));
     const pick = fresh[Math.floor(Math.random() * fresh.length)];
     rndSeen = [...rndSeen, pick.id].slice(-30);
-    query = ""; location.hash = pick.id;
+    spin(all, pick, () => { query = ""; location.hash = pick.id; });
+  }
+  /* La roulette : les pages défilent, ralentissent et s'arrêtent sur celle qui a été tirée. Un clic passe l'animation, Échap l'annule. */
+  let spinning = false;
+  function spin(all, pick, go) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !Element.prototype.animate) return go();
+    spinning = true;
+    const N = 44, COL = { codex: "#e0404c", qualdi: "#a78bfa", dieux: "#d9b45b", realite: "#5fb8e8" };
+    const line = Array.from({ length: N }, (_, i) => i === N - 3 ? pick : all[Math.floor(Math.random() * all.length)]);
+    const box = document.createElement("div");
+    box.className = "reel"; box.innerHTML = `<p class="sr" role="status"></p><div class="reelwin" aria-hidden="true"><div class="strip">${line.map(s => { const u = s.id.split("-")[0]; return `<div class="rc" style="--c:${COL[u] || "#d9b45b"}"><div><small>${esc(DATA[u].name)} · ${esc(s.group || "")}</small><b>${esc(s.title)}</b></div></div>`; }).join("")}</div><i></i></div>`;
+    document.body.appendChild(box);
+    const strip = box.querySelector(".strip"), cards = strip.children, H = cards[0].offsetHeight, off = box.querySelector(".reelwin").clientHeight / 2 - H / 2;
+    const at = i => `translateY(${off - i * H}px)`;
+    const an = strip.animate([{ transform: at(2) }, { transform: at(N - 3) }], { duration: 3600, easing: "cubic-bezier(.1,.62,.12,1)", fill: "forwards" });
+    let done = false, timer = 0;
+    const close = () => { spinning = false; removeEventListener("keydown", key, true); box.classList.add("out"); setTimeout(() => box.remove(), 380); };
+    const land = () => { if (done) return; done = true; cards[N - 3].classList.add("win"); box.classList.add("won"); box.querySelector(".sr").textContent = pick.title; timer = setTimeout(() => { go(); close(); }, 850); };
+    const key = e => { if (e.key === "Escape") { done = true; clearTimeout(timer); an.cancel(); close(); } };
+    addEventListener("keydown", key, true);
+    an.onfinish = land;
+    box.addEventListener("click", () => { if (!done) an.finish(); else if (spinning) { clearTimeout(timer); go(); close(); } });
   }
   document.addEventListener("click", e => { if (e.target.closest("[data-rnd]")) surprise(); });
 
