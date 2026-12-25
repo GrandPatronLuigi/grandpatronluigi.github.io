@@ -180,7 +180,21 @@ window.SON = (function () {
   function wake() { if (on && start()) { play(); gain(); } }
   ["pointerdown", "keydown"].forEach(e => addEventListener(e, () => { if (on && (!ac || ac.state !== "running")) wake(); }, { passive: true }));
   document.addEventListener("visibilitychange", () => { if (!ac) return; if (document.hidden) ac.suspend(); else if (on) ac.resume(); });
+  /* petits bruits de la roulette « Surprends-moi » (seulement si le son est activé) */
+  function fxOn(ac, B, out, wet, n, v) {
+    const t = ac.currentTime + .005;
+    const G = { tic: 2.8, choc: 2.4, depart: 2.2, porte: 2.2 }[n] || 1;
+    const env = (g, a, d, w) => { a *= G; g.gain.value = 0; g.gain.setValueAtTime(0, t + (w || 0)); g.gain.linearRampToValueAtTime(a, t + (w || 0) + .003); g.gain.exponentialRampToValueAtTime(.0001, t + (w || 0) + d); };
+    const osc = (ty, f0, f1, a, d, w, sec) => { const o = ac.createOscillator(), g = ac.createGain(); o.type = ty; o.frequency.setValueAtTime(f0, t + (w || 0)); o.frequency.exponentialRampToValueAtTime(f1, t + (w || 0) + d); env(g, a, d, w); o.connect(g); g.connect(out); if (sec) g.connect(wet); o.start(t + (w || 0)); o.stop(t + (w || 0) + d + .05); };
+    const nz = (ty, f0, f1, q, a, d) => { const s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = B.white; s.loop = true; fl.type = ty; fl.Q.value = q; fl.frequency.setValueAtTime(f0, t); fl.frequency.exponentialRampToValueAtTime(f1, t + d); env(g, a, d); s.connect(fl); fl.connect(g); g.connect(out); g.connect(wet); s.start(t, Math.random()); s.stop(t + d + .05); };
+    if (n === "tic") { osc("triangle", 1500 - 500 * v, 700, .3 - .16 * v, .045); nz("bandpass", 3200, 2400, 3, .2 - .1 * v, .02); }
+    else if (n === "choc") { osc("sine", 210, 70, .55 * v, .16); nz("bandpass", 1500, 700, 1.4, .5 * v, .07); }
+    else if (n === "depart") { nz("bandpass", 260, 3400, .8, .3, .8); osc("sine", 90, 240, .3, .5); }
+    else if (n === "gagne") { const r = ({ codex: 220, qualdi: 293.66, dieux: 196, realite: 261.63 })[v] || 220; [1, 1.5, 2, 2.5, 3, 4].forEach((k, i) => osc("triangle", r * k, r * k * .999, .2, 1.7 - i * .1, i * .075, 1)); osc("sine", r / 2, r / 2 * .99, .35, 1.6); nz("highpass", 6000, 9000, .7, .1, 1.1); }
+    else if (n === "porte") { nz("lowpass", 300, 2600, .7, .32, .65); osc("sine", 70, 160, .3, .6); }
+  }
   return {
+    fx(n, v) { if (on && ac && ac.state === "running") fxOn(ac, B, master, wet, n, v); }, fxOn,
     get on() { return on; }, get vol() { return vol; }, mix, NOM, decor, total, L, Lieu, chain, pose, B: () => B,
     page(name, vu, S, vuNom, alt) { let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 1009; want = { name: name + "|" + vuNom, k: .8 + h / 1009 * .5, m: total(name, NOM[name] || mix(alt, S), vuNom, vu) }; play(); },
     toggle() { on = !on; mem.set("son", on ? "1" : "0"); if (on) wake(); else if (ac) { gain(.25); setTimeout(() => { if (!on && ac) ac.suspend(); }, 1300); } return on; },
