@@ -484,14 +484,14 @@ a.lockcard{grid-column:1/-1}
   const RND = { fr: ["Surprends-moi", "Ouvrir une page au hasard", "Clic : avancer · Échap : annuler"], en: ["Surprise me", "Open a random page", "Click: skip ahead · Esc: cancel"], es: ["Sorpréndeme", "Abrir una página al azar", "Clic: avanzar · Esc: cancelar"], it: ["Sorprendimi", "Aprire una pagina a caso", "Clic: avanti · Esc: annulla"], de: ["Überrasch mich", "Eine zufällige Seite öffnen", "Klick: weiter · Esc: abbrechen"], ru: ["Удиви меня", "Открыть случайную страницу", "Клик: дальше · Esc: отмена"] };
   const rndText = () => `<span class="dice" aria-hidden="true">🎲</span> ${(RND[LANG] || RND.en)[0]}`;
   let rndSeen = [];
-  /* Le pont vers le site de Ronova, créateur de Fybilis Requiem */
+  /* Le pont vers le site de Shi, créateur de Fybilis Requiem */
   const AMI = {
-    fr: ["L'univers voisin", "Le Codex n'est pas seul : de l'autre côté du pont, il y a le Fybilis.", "Le site de Ronova, créateur de Fybilis Requiem : ses univers, ses tomes et ses personnages.", "Traverser le pont"],
-    en: ["The neighbouring universe", "The Codex is not alone: across the bridge lies the Fybilis.", "The site of Ronova, creator of Fybilis Requiem: universes, volumes and characters.", "Cross the bridge"],
-    es: ["El universo vecino", "El Codex no está solo: al otro lado del puente está el Fybilis.", "El sitio de Ronova, creador de Fybilis Requiem: sus universos, sus tomos y sus personajes.", "Cruzar el puente"],
-    it: ["L'universo vicino", "Il Codex non è solo: dall'altra parte del ponte c'è il Fybilis.", "Il sito di Ronova, creatore di Fybilis Requiem: i suoi universi, i suoi tomi e i suoi personaggi.", "Attraversa il ponte"],
-    de: ["Das Nachbaruniversum", "Der Codex ist nicht allein: Jenseits der Brücke liegt das Fybilis.", "Die Website von Ronova, dem Schöpfer von Fybilis Requiem: Universen, Bände und Figuren.", "Über die Brücke gehen"],
-    ru: ["Соседняя вселенная", "Кодекс не одинок: по ту сторону моста — Фибилис.", "Сайт Ronova, создателя Fybilis Requiem: вселенные, тома и персонажи.", "Перейти мост"] };
+    fr: ["L'univers voisin", "Le Codex n'est pas seul : de l'autre côté du pont, il y a le Fybilis.", "Le site de Shi, créateur de Fybilis Requiem : ses univers, ses tomes et ses personnages.", "Traverser le pont"],
+    en: ["The neighbouring universe", "The Codex is not alone: across the bridge lies the Fybilis.", "The site of Shi, creator of Fybilis Requiem: universes, volumes and characters.", "Cross the bridge"],
+    es: ["El universo vecino", "El Codex no está solo: al otro lado del puente está el Fybilis.", "El sitio de Shi, creador de Fybilis Requiem: sus universos, sus tomos y sus personajes.", "Cruzar el puente"],
+    it: ["L'universo vicino", "Il Codex non è solo: dall'altra parte del ponte c'è il Fybilis.", "Il sito di Shi, creatore di Fybilis Requiem: i suoi universi, i suoi tomi e i suoi personaggi.", "Attraversa il ponte"],
+    de: ["Das Nachbaruniversum", "Der Codex ist nicht allein: Jenseits der Brücke liegt das Fybilis.", "Die Website von Shi, dem Schöpfer von Fybilis Requiem: Universen, Bände und Figuren.", "Über die Brücke gehen"],
+    ru: ["Соседняя вселенная", "Кодекс не одинок: по ту сторону моста — Фибилис.", "Сайт Shi, создателя Fybilis Requiem: вселенные, тома и персонажи.", "Перейти мост"] };
   function surprise() {
     if (window.ROULETTE && ROULETTE.busy) return;
     const here = decodeURIComponent(location.hash.slice(1));
