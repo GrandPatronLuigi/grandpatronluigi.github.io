@@ -144,6 +144,16 @@ main { position: relative; z-index: 1; }
 .mapcard .go { font-family: var(--ui); letter-spacing: .14em; text-transform: uppercase; font-size: 13px; color: #e6c46a; }
 @media (max-width: 980px) { .mapcard { min-height: 260px; } }
 .cat { display: grid; gap: 14px; }
+.bridge { position: relative; display: grid; gap: 8px; justify-items: center; text-align: center; padding: 30px 26px 26px; border-radius: 18px; text-decoration: none; color: #f0eaf8; overflow: hidden; border: 1px solid color-mix(in srgb, #b05cf0 45%, transparent); background: radial-gradient(60% 120% at 12% 30%, rgba(224,64,76,.32), transparent 70%), radial-gradient(60% 120% at 88% 30%, rgba(140,80,255,.38), transparent 70%), #0d0914; transition: transform .3s, box-shadow .3s; }
+.bridge:hover { transform: translateY(-4px); box-shadow: -26px 24px 70px -30px rgba(224,64,76,.6), 26px 24px 70px -30px rgba(140,80,255,.7); }
+.bridge .link { display: flex; align-items: center; width: min(560px, 100%); } .bridge .orb { flex: none; width: 58px; height: 58px; border-radius: 50%; animation: orb 4s ease-in-out infinite alternate; }
+.bridge .orb.a { background: radial-gradient(circle at 35% 30%, #ffc9c0, #e0404c 45%, #4a0a14 90%); --o: #e0404c; } .bridge .orb.b { background: radial-gradient(circle at 35% 30%, #f0dcff, #a35cff 45%, #230a52 90%); --o: #a35cff; animation-delay: -2s; }
+@keyframes orb { from { box-shadow: 0 0 16px -2px var(--o); } to { box-shadow: 0 0 42px 4px var(--o); } }
+.bridge .beam { position: relative; flex: 1; height: 3px; margin: 0 -4px; background: linear-gradient(90deg, #e0404c, #ffe9c9 50%, #a35cff); box-shadow: 0 0 14px rgba(255,220,220,.5); } .bridge .beam b { position: absolute; top: -3px; left: 0; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 12px 3px #ffd9f2; opacity: 0; animation: beam 4.5s linear infinite; } .bridge .beam b:nth-child(2) { animation-delay: 1.5s; } .bridge .beam b:nth-child(3) { animation-delay: 3s; animation-direction: reverse; }
+@keyframes beam { 0% { left: 0; opacity: 0; } 12% { opacity: 1; } 88% { opacity: 1; } 100% { left: calc(100% - 9px); opacity: 0; } }
+.bridge .names { display: flex; justify-content: space-between; width: min(640px, 100%); font-family: var(--ui); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; } .bridge .names span:first-child { color: #ff9a9a; } .bridge .names span:last-child { color: #cda6ff; }
+.bridge h3 { margin: 10px 0 0; font-family: "Spectral", var(--display), serif; font-weight: 400; font-size: clamp(26px, 4vw, 36px); line-height: 1.15; } .bridge h3 small { font-size: .55em; opacity: .7; white-space: nowrap; } .bridge p { margin: 0; max-width: 560px; color: #cfc4de; } .bridge .go { font-family: var(--ui); letter-spacing: .14em; text-transform: uppercase; font-size: 13px; color: #e2c6ff; margin-top: 6px; }
+@media (prefers-reduced-motion: reduce) { .bridge .orb, .bridge .beam b { animation: none; } }
 .cat > h2 { font-family: var(--ui); font-weight: 600; font-size: 15px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .cat > p { color: var(--muted); margin: 0; }
 .soon { padding: 22px 24px; border: 1px dashed var(--line); border-radius: 14px; color: var(--muted); font-style: italic; }
@@ -474,6 +484,14 @@ a.lockcard{grid-column:1/-1}
   const RND = { fr: ["Surprends-moi", "Ouvrir une page au hasard", "Clic : avancer · Échap : annuler"], en: ["Surprise me", "Open a random page", "Click: skip ahead · Esc: cancel"], es: ["Sorpréndeme", "Abrir una página al azar", "Clic: avanzar · Esc: cancelar"], it: ["Sorprendimi", "Aprire una pagina a caso", "Clic: avanti · Esc: annulla"], de: ["Überrasch mich", "Eine zufällige Seite öffnen", "Klick: weiter · Esc: abbrechen"], ru: ["Удиви меня", "Открыть случайную страницу", "Клик: дальше · Esc: отмена"] };
   const rndText = () => `<span class="dice" aria-hidden="true">🎲</span> ${(RND[LANG] || RND.en)[0]}`;
   let rndSeen = [];
+  /* Le pont vers le site de Ronova, créateur de Fybilis Requiem */
+  const AMI = {
+    fr: ["L'univers voisin", "Le Codex n'est pas seul : de l'autre côté du pont, il y a le Fybilis.", "Le site de Ronova, créateur de Fybilis Requiem : ses univers, ses tomes et ses personnages.", "Traverser le pont"],
+    en: ["The neighbouring universe", "The Codex is not alone: across the bridge lies the Fybilis.", "The site of Ronova, creator of Fybilis Requiem: universes, volumes and characters.", "Cross the bridge"],
+    es: ["El universo vecino", "El Codex no está solo: al otro lado del puente está el Fybilis.", "El sitio de Ronova, creador de Fybilis Requiem: sus universos, sus tomos y sus personajes.", "Cruzar el puente"],
+    it: ["L'universo vicino", "Il Codex non è solo: dall'altra parte del ponte c'è il Fybilis.", "Il sito di Ronova, creatore di Fybilis Requiem: i suoi universi, i suoi tomi e i suoi personaggi.", "Attraversa il ponte"],
+    de: ["Das Nachbaruniversum", "Der Codex ist nicht allein: Jenseits der Brücke liegt das Fybilis.", "Die Website von Ronova, dem Schöpfer von Fybilis Requiem: Universen, Bände und Figuren.", "Über die Brücke gehen"],
+    ru: ["Соседняя вселенная", "Кодекс не одинок: по ту сторону моста — Фибилис.", "Сайт Ronova, создателя Fybilis Requiem: вселенные, тома и персонажи.", "Перейти мост"] };
   function surprise() {
     if (window.ROULETTE && ROULETTE.busy) return;
     const here = decodeURIComponent(location.hash.slice(1));
@@ -509,6 +527,11 @@ a.lockcard{grid-column:1/-1}
       <div class="worlds">${DATA.order.map(card).join("")}</div></section>
       <section class="cat mapcat">${(() => { const m = (MAPT[LANG] || MAPT.fr); return `<h2>${m[0]}</h2><p>${m[1]}</p>
         <a class="mapcard" href="carte.html"><span class="k">3D</span><h3>${m[2]}</h3><span class="go">${m[3]} →</span></a>`; })()}</section></div>
+      <section class="cat" id="amis">${(() => { const m = AMI[LANG] || AMI.en; return `<h2>${m[0]}</h2><p>${m[1]}</p>
+        <a class="bridge" href="https://shi26cm.github.io/Mon-cerveau/" target="_blank" rel="noopener">
+          <span class="link" aria-hidden="true"><i class="orb a"></i><i class="beam"><b></b><b></b><b></b></i><i class="orb b"></i></span>
+          <span class="names" aria-hidden="true"><span>Codex Infinitum</span><span>Fybilis Requiem</span></span>
+          <h3>Mon cerveau <small>(un gros bordel)</small></h3><p>${m[2]}</p><span class="go">${m[3]} ↗</span></a>`; })()}</section>
       <section class="cat" id="mods"><h2>${T("my_mods")}</h2>
       <aside class="notice bedrock"><b>${T("bedrock_b")}</b> ${T("bedrock_t")}</aside>
       <aside class="notice"><b>${T("nomusic_b")}</b> ${T("nomusic_t")}</aside>
