@@ -60,7 +60,7 @@ h1 .lt{display:inline-block;will-change:transform,opacity,filter}h1 .mt{display:
   }
   const coul = v => { const e = document.createElement("i"); e.style.color = `var(${v})`; body.appendChild(e); const k = (getComputedStyle(e).color.match(/[\d.]+/g) || [200, 200, 200]).slice(0, 3).map(x => x / 255); e.remove(); return k; };
   function passage() {
-    prepare(); if (mort || document.hidden) return; const mode = { codex: 1, qualdi: 2, dieux: 3 }[body.dataset.u] || 0, D = 950, t0 = performance.now(), k = Math.min(.75, Math.sqrt(5.5e5 / (innerWidth * innerHeight)));
+    if (window.PERF && PERF.n > 2) return; prepare(); if (mort || document.hidden) return; const mode = { codex: 1, qualdi: 2, dieux: 3 }[body.dataset.u] || 0, D = 950, t0 = performance.now(), k = Math.min(.75, Math.sqrt(5.5e5 / (innerWidth * innerHeight)));
     cv.width = Math.round(innerWidth * k); cv.height = Math.round(innerHeight * k); cancelAnimationFrame(raf); gl.viewport(0, 0, cv.width, cv.height);
     gl.uniform2f(U.r, cv.width, cv.height); gl.uniform2f(U.o, px, 1 - py); gl.uniform1f(U.m, mode); gl.uniform1f(U.s, Math.floor(R() * 50)); gl.uniform3fv(U.a, coul("--accent")); gl.uniform3fv(U.b, coul("--accent-2"));
     const pas = n => { const t = Math.min(1, Math.max(0, (n - t0) / D)); if (t >= 1 || mort) { cv.style.display = "none"; return; } gl.uniform1f(U.t, .02 + t * .98); gl.drawArrays(gl.TRIANGLES, 0, 3); raf = requestAnimationFrame(pas); };
@@ -68,7 +68,7 @@ h1 .lt{display:inline-block;will-change:transform,opacity,filter}h1 .mt{display:
   }
   addEventListener("pointerdown", e => { px = e.clientX / innerWidth; py = e.clientY / innerHeight; }, { passive: true, capture: true });
   addEventListener("keydown", () => { px = .5; py = .45; }, { passive: true });
-  (window.requestIdleCallback || (f => setTimeout(f, 900)))(prepare);
+  /* un moteur 3D de moins quand les cinématiques sont là : ce passage ne sert que sans elles */ if (!(window.CINE && CINE.ok) && !(window.PERF && PERF.n > 2)) (window.requestIdleCallback || (f => setTimeout(f, 900)))(prepare);
 
   /* ---------- petits effets réutilisables ---------- */
   const DOUX = "cubic-bezier(.16,1,.3,1)";
