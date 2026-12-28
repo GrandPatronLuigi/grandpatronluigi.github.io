@@ -3,6 +3,8 @@
 <head>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <meta charset="utf-8">
+<script>/* toujours la dernière version : si le navigateur a gardé une ancienne page en mémoire, on la remplace tout de suite */
+(function(){try{if(!/^http/.test(location.protocol))return;var u=location.pathname+location.search;fetch(u,{method:"HEAD",cache:"no-store"}).then(function(r){var m=r.headers.get("last-modified");if(!r.ok||!m)return;var n=Date.parse(m),d=Date.parse(document.lastModified);if(!(n>d+1500))return;var k="maj:"+location.pathname;if(sessionStorage.getItem(k)===m)return;sessionStorage.setItem(k,m);return fetch(u,{cache:"reload"}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Recueil des créations de GPL</title>
 <meta name="description" content="Le recueil des créations de GPL : ses univers (Qualdi 512, Codex Infinitum, La Grande Guerre divine) à lire en entier et ses autres projets.">
