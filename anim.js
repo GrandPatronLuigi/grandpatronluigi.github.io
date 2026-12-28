@@ -105,7 +105,7 @@ h1 .lt{display:inline-block;will-change:transform,opacity,filter}h1 .mt{display:
   function cascade(L, d0) { [...L].slice(0, 26).forEach((e, i) => e.animate([{ opacity: 0, transform: `perspective(900px) translate3d(0,34px,-90px) rotateX(-22deg)` }, { opacity: 1, transform: "perspective(900px) translate3d(0,0,0) rotateX(0deg)" }], { duration: 850, delay: (d0 || 140) + i * 48, easing: DOUX, fill: "backwards" })); }
   let ph = null;
   function arrive() {
-    const h = location.hash, neuf = h !== ph, h1 = app.querySelector("h1"); if (neuf) { if (ph !== null) passage(); ph = h; }
+    const h = location.hash, neuf = h !== ph, h1 = app.querySelector("h1"); if (neuf) { if (ph !== null && !(window.CINE && CINE.ok)) passage(); ph = h; }
     if (h1 && neuf) titre(h1);
     if (neuf) cascade(app.querySelectorAll(".world,.mapcard,.bridge,.mod,.cards a,.chaps li"));
     const q = app.querySelector(".qz .qq"); if (q) { q.animate([{ opacity: 0, transform: "translateX(46px)", filter: "blur(6px)" }, { opacity: 1, transform: "none", filter: "none" }], { duration: 620, easing: DOUX }); cascade(app.querySelectorAll(".qz .opts button"), 120); } else if (app.querySelector(".qz .lv") && neuf) cascade(app.querySelectorAll(".qz .lv button,.qz .cnt button"));
@@ -113,7 +113,7 @@ h1 .lt{display:inline-block;will-change:transform,opacity,filter}h1 .mt{display:
     app.querySelectorAll(".world,.mapcard,.bridge,.cards a,.mod,.pager a").forEach(e => { if (e.querySelector(":scope>.lueur")) return; e.classList.add("relief"); const l = document.createElement("i"); l.className = "lueur"; l.setAttribute("aria-hidden", "true"); e.appendChild(l); });
     if (IO) { vu.disconnect(); son.disconnect(); app.querySelectorAll("article.read .inner p").forEach(p => { const e = p.firstElementChild; vu.observe(p); if (e && e.tagName === "EM" && p.childElementCount === 1 && p.textContent.trim() === e.textContent.trim() && p.textContent.length < 48 && /[.!…]/.test(p.textContent) && (VIOLENT.test(p.textContent) || PETIT.test(p.textContent) || FEU.test(p.textContent) || CLOCHE.test(p.textContent) || LAME.test(p.textContent) || (p.textContent.length < 32 && /[A-ZÀ-Ü]{3}/.test(p.textContent) && p.textContent === p.textContent.toUpperCase()))) son.observe(p); }); }
   }
-  new MutationObserver(() => { clearTimeout(arrive.t); arrive.t = setTimeout(arrive, 0); }).observe(app, { childList: true }); if (app.childElementCount) arrive();
+  const venir = () => window.CINE && CINE.actif ? CINE.apres(arrive) : arrive(); new MutationObserver(() => { clearTimeout(arrive.t); arrive.t = setTimeout(venir, 0); }).observe(app, { childList: true }); if (app.childElementCount) venir();
 
   /* le décor arrive en avançant */
   new MutationObserver(() => { for (const id of ["sky3d", "bgImg"]) { const e = document.getElementById(id); if (e) e.animate([{ transform: "scale(1.16)", filter: "brightness(1.7) saturate(1.3)" }, { transform: "none", filter: "none" }], { duration: 1900, easing: DOUX }); } }).observe(body, { attributes: true, attributeFilter: ["data-scene"] });

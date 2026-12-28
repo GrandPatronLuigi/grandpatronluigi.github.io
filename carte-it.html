@@ -94,6 +94,7 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
 </script>
+<script src="cine.js?v=1"></script>
 <script type="module">
 import * as THREE from "three";
 import { MapControls } from "three/addons/controls/MapControls.js";
@@ -1197,7 +1198,7 @@ function select(info) { if (suck || (CHA && CHA.on)) return; if (info && info.sh
 const mainBg = scene.background.clone(), realmBar = document.getElementById("realmbar");
 function hideLabels(sc) { sc.traverse(o => { if (o.isCSS2DObject) o.element.style.display = "none"; }); }
 const rload = document.getElementById("rload");
-function enterRealm(key, silent) { if (CHA && CHA.intercept(key, silent)) return; if (suck) { if (!noPlunge) return; } stopTour(); const def = REALMS[key]; if (!def) return;
+let cineIn = false; function enterRealm(key, silent) { if (window.CINE && CINE.actif && !cineIn && !noPlunge) return CINE.apres(() => { cineIn = true; try { enterRealm(key, silent); } finally { cineIn = false; } }); if (CHA && CHA.intercept(key, silent)) return; if (suck) { if (!noPlunge) return; } stopTour(); const def = REALMS[key]; if (!def) return;
   if (key === "dimensions" && !silent && !curRealm && !noPlunge && !REDUCE.matches) return plunge();
   if (!def.R && (def.needs || !def._shown)) { def._shown = true; rload.textContent = `Caricamento: ${def.title}…`; rload.classList.add("on");
     const go = () => setTimeout(() => { try { enterRealm(key, silent); } finally { rload.classList.remove("on"); } }, 40);
@@ -1205,6 +1206,8 @@ function enterRealm(key, silent) { if (CHA && CHA.intercept(key, silent)) return
     else requestAnimationFrame(go); return; }
   const R = makeRealm(key);
   if (curRealm === R) { if (!silent) realmIntro(); return; }
+  if (!silent && !noPlunge && !cineIn && window.CINE && CINE.ok && CINE.a("realm:" + key)) { try { renderer.compile(R.scene, camera); } catch (e) { }
+    if (CINE.joue({ cle: "realm:" + key, photo: () => { composer.render(); return renderer.domElement; }, titre: () => [def.kicker, def.title], milieu: () => { cineIn = true; try { enterRealm(key); } finally { cineIn = false; } document.body.classList.add("plonge"); }, arrivee: () => { camera.position.copy(def.cam.clone().multiplyScalar(1.8)); controls.target.copy(def.target); fly(def.cam, def.target, 2.2); }, fin: () => document.body.classList.remove("plonge") })) { document.body.classList.add("plonge"); return; } }
   hideLabels(curRealm ? curRealm.scene : scene); curRealm = R; shadowDirty = true; renderPass.scene = R.scene; selPart = null; controls.autoRotate = false;
   camera.position.copy(def.cam.clone().multiplyScalar(1.8)); controls.target.copy(def.target); fly(def.cam, def.target, 1.8);
   document.body.classList.add("inrealm"); realmBar.innerHTML = `<small>${esc(def.kicker)}</small>${esc(def.title)}`; sound.mood(key);
@@ -1425,7 +1428,7 @@ function loop() {
     /* les noms des lieux s'affichent quand on s'approche ou quand leur partie est choisie */
     if (frame % 6 === 0) declutter(); cullDetails();
     if (frame % 4 === 0) drawMini(); }
-  MD.tick(t); updateShadow(); if (curRealm && frame % 6 === 0) declutterR(); CHA.tick(t); if (CHA.on) CHA.step(); else if (suck) plungeStep(t); else controls.update(); composer.render(); labels.render(curRealm ? curRealm.scene : scene, camera); requestAnimationFrame(loop);
+  MD.tick(t); updateShadow(); if (curRealm && frame % 6 === 0) declutterR(); CHA.tick(t); if (CHA.on) CHA.step(); else if (suck) plungeStep(t); else controls.update(); if (!(window.CINE && CINE.cache && frame % 12)) composer.render(); labels.render(curRealm ? curRealm.scene : scene, camera); requestAnimationFrame(loop);
 }
 loop();
 buildIndex(); setTimeout(() => document.querySelectorAll(".hint").forEach(h => h.classList.add("off")), 14000); window.__dbg = { camera, controls, renderer, scene, get realm() { return curRealm; } };
@@ -1433,7 +1436,7 @@ buildIndex(); setTimeout(() => document.querySelectorAll(".hint").forEach(h => h
 function readHash() { noPlunge = true; try { readHash2(); } finally { noPlunge = false; } }
 function readHash2() { const h = decodeURIComponent(location.hash.slice(1)); if (!h) return; if (h.startsWith("realm:")) return enterRealm(h.slice(6)); goPage(h); }
 addEventListener("hashchange", readHash); setTimeout(readHash, 300);
-console.log("[carte] prête en " + (performance.now() | 0) + " ms"); setTimeout(() => loadEarthData().catch(() => {}), 5000); setTimeout(() => loadQualdiData().catch(() => {}), 9000); const ld = document.getElementById("loading"); ld.style.opacity = 0; setTimeout(() => ld.remove(), 700);
+console.log("[carte] prête en " + (performance.now() | 0) + " ms"); setTimeout(() => loadEarthData().catch(() => {}), 5000); setTimeout(() => loadQualdiData().catch(() => {}), 9000); if (window.CINE) CINE.joue({ cle: CINE.a(location.hash.slice(1)) && location.hash.startsWith("#realm:") ? location.hash.slice(1) : "realite", ouverture: true, titre: () => ["", document.title.split(/ [—·|-] /)[0]] }); const ld = document.getElementById("loading"); ld.style.opacity = 0; setTimeout(() => ld.remove(), 700);
 </script>
 </body>
 </html>
