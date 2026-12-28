@@ -763,7 +763,7 @@ window.F3D = (function () {
     cv = canvas; try { gl = cv.getContext("webgl", { alpha: false, antialias: false, depth: false, powerPreference: "high-performance" }); } catch (e) { }
     if (!gl || gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT).precision < 20) { dead = true; return false; }
     par = gl.getExtension("KHR_parallel_shader_compile"); vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    const s = +mem.get("f3dq"); lv = mem.get("f3dq") !== null && s >= 0 && s < Q.length ? s : (matchMedia("(pointer: coarse)").matches ? 2 : 1);
+    const s = +mem.get("f3dq2"); lv = mem.get("f3dq2") !== null && s >= 0 && s < Q.length ? s : (matchMedia("(pointer: coarse)").matches ? 2 : 1);
     cv.addEventListener("webglcontextlost", e => { e.preventDefault(); dead = true; hide(); if (onReady) onReady(); });
     addEventListener("pointermove", e => { if (e.pointerType === "mouse") { mx = e.clientX / innerWidth * 2 - 1; my = 1 - e.clientY / innerHeight * 2; } }, { passive: true });
     return true;
@@ -791,8 +791,8 @@ window.F3D = (function () {
   function frame(now, read) {
     if (dead || !cur) return false; const p = cur.p;
     if (!p.ok) { if (!check(p)) { if (p.bad) cur = null; return false; } if (onReady) onReady(); return false; }
-    if (!shown) return false; const s = scrollY / Math.max(1, innerHeight); sx += (mx - sx) * .04; sy += (my * .6 + Math.sin(s * .5) * .4 - sy) * .04;
-    if (lastT) { acc += Math.min(200, now - lastT); if (++n >= 45) { const d = acc / n; acc = n = 0; if (d > 26) { if (lv < Q.length - 1) { lv++; mem.set("f3dq", lv); } else if (d > 60) { dead = true; hide(); if (onReady) onReady(); return false; } } } } lastT = now;
+    if (!shown) return false; if (window.CINE && CINE.actif) { lastT = 0; acc = n = 0; if (CINE.couvre) return true; } const s = scrollY / Math.max(1, innerHeight); sx += (mx - sx) * .04; sy += (my * .6 + Math.sin(s * .5) * .4 - sy) * .04;
+    if (lastT) { acc += Math.min(200, now - lastT); if (++n >= 45) { const d = acc / n; acc = n = 0; if (d > 26) { if (lv < Q.length - 1) { lv++; mem.set("f3dq2", lv); } else if (d > 60) { dead = true; hide(); if (onReady) onReady(); return false; } } } } lastT = now;
     if (lv === Q.length - 1 && (odd ^= 1)) return true; size(); draw(now / 1000, cur.lieu && cur.k !== "accueil" ? read + .05 : read); return true;
   }
   return { init, set, frame, pick, get on() { return shown && !dead; }, _: { SC, build, check, draw, get gl() { return gl; }, use(o) { cur = o; }, cv: () => cv } };
