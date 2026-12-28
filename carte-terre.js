@@ -70,7 +70,7 @@ export function buildEarth(C, R, infos) {
     { p: [NY[0] - 3, NY[1] - 27], r: 7, ly: 40, paint: PAVE, m: () => MD.galaTower(), land: 1 },
     { p: [PA[0] - 58, PA[1] + 38], r: 14, ly: 12, paint: DIRT, m: () => MD.battlefield(), land: 1 },
     { p: P(12.49, 41.89, 0, -6), r: 21, ly: 17, paint: PAVE, m: () => MD.senate(), off: [0, 0, -3], land: 1 },
-    { p: P(15.4, 51, 0, 0), r: 27, ly: 15, paint: LAWN, m: () => MD.manor(), off: [-5, 0, -14] }];
+    { p: P(14.75, 51.62, 0, 0), r: 24, ly: 15, paint: LAWN, m: () => MD.manor(), off: [-5, 0, -14] }];
   const ATOLL = [[0, 0, 4], [-10, -5, 3], [9, -7, 2.8], [-8, 8, 3.2], [10, 7, 3], [1, -12, 2.2]];
   /* quartiers voisins, sans fiche */
   const X = [{ p: PA, r: 17, paint: PAVE, town: { R: 16, h0: 1.2, h1: 3.4, c: 0xe0d8c8, cell: 1.9, a: .15, low: 1, hole: [-1, 9, 6.5] }, land: 1 }, { p: P(-77.01, 38.89, -48, -4), r: 15, paint: PAVE, town: { R: 14, h0: 1, h1: 6, c: 0xc8c0b0, cell: 2, a: 0 } },
