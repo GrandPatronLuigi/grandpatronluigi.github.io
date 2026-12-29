@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Le petit-déjeuner harmonieux · Codex Infinitum</title>
+<meta name="description" content="Un mini-jeu de rythme à Sapienza : croque ton petit-déjeuner en harmonie, ou la porte de quatre cents kilos s'ouvre.">
+<meta property="og:title" content="Le petit-déjeuner harmonieux"><meta property="og:description" content="Un mini-jeu de rythme du Codex Infinitum. Sept matins à Sapienza. Une seule règle : pas de fausse note.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Cormorant+Garamond:wght@600;700&family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#fdf3e3;--muted:#c9b7a4;--accent:#d6323f;--or:#e8bf62;--line:#5a3f35;--fond:#1b1210;--display:"Cormorant Garamond",Georgia,serif;--body:"EB Garamond",Georgia,serif;--ui:"Barlow Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{color-scheme:dark}html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#0c0807;color:var(--ink);font:19px/1.45 var(--body)}
+#jeu{position:relative;height:100vh;height:100dvh;max-width:560px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;background:var(--fond);user-select:none;-webkit-user-select:none}
+button{font:600 18px var(--ui);color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+#haut{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;font:600 16px var(--ui);color:var(--muted);height:48px;flex:none}#haut a{color:inherit;text-decoration:none;padding:8px 0}#haut div{display:flex;gap:6px}#haut button{background:none;border:0;min-width:40px;height:40px;font-size:19px}
+#couloir{position:relative;height:clamp(92px,15vh,140px);flex:none;background:linear-gradient(#37251f,#271915);border-bottom:5px solid #120b09;overflow:hidden}
+#couloir:before{content:"";position:absolute;inset:auto 0 0;height:22%;background:linear-gradient(#4b2f25,#3a241c)}
+#cadre{position:absolute;right:26px;bottom:9%;height:86%;aspect-ratio:.66;background:#fff3cf;box-shadow:0 0 0 6px #17100e,0 0 calc(var(--o)*90px) calc(var(--o)*30px) #ffe9b0;perspective:300px}
+#porte{position:absolute;inset:0;transform-origin:100% 50%;transform:rotateY(calc(var(--o)*68deg));background:radial-gradient(circle at 24% 25%,#6a6f78 0 3px,transparent 4px),radial-gradient(circle at 76% 25%,#6a6f78 0 3px,transparent 4px),radial-gradient(circle at 24% 75%,#6a6f78 0 3px,transparent 4px),radial-gradient(circle at 76% 75%,#6a6f78 0 3px,transparent 4px),linear-gradient(90deg,#4a4e56,#33363c);border:3px solid #22252a}
+#porte:after{content:"400 kg";position:absolute;left:0;right:0;top:42%;text-align:center;font:600 13px var(--ui);color:#c4c9d1}
+.peur #cadre{animation:tr .12s infinite}@keyframes tr{50%{transform:translateX(2px)}}
+#jauge{position:absolute;left:18px;right:calc(26px + clamp(92px,15vh,140px)*.6 + 22px);top:50%;transform:translateY(-50%)}#jauge b{font:600 16px var(--ui);display:flex;justify-content:space-between}#jauge span{display:block;height:11px;border-radius:9px;background:#120b09;margin-top:6px;overflow:hidden}#jauge i{display:block;height:100%;width:65%;border-radius:9px;background:var(--or);transition:width .15s}.peur #jauge i{background:var(--accent)}#rp{font-size:16px;font-style:italic;color:var(--muted);margin-top:6px;min-height:22px;line-height:1.2}
+#piste{position:relative;flex:1;min-height:0;touch-action:none}canvas{position:absolute;inset:0;width:100%;height:100%}
+#gens{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);pointer-events:none;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.g{display:grid;justify-items:center;gap:2px;font:600 16px var(--ui);transition:transform .08s}.g img{width:min(17vw,84px);aspect-ratio:1;border-radius:50%;border:3px solid var(--c);background:#000}.g.t{transform:translateY(5px) scale(.94)}.g.t img{box-shadow:0 0 26px 4px var(--c)}.g.k img{filter:grayscale(1);border-color:var(--accent)}
+#jug{position:absolute;left:0;right:0;top:26%;text-align:center;font:700 32px var(--display);pointer-events:none;text-shadow:0 2px 12px #000}#jug.on{animation:jg .5s both}@keyframes jg{0%{opacity:0;transform:scale(.7)}25%{opacity:1;transform:scale(1.06)}70%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+#voile{position:absolute;inset:0;display:grid;place-items:center;background:#0c0807f0;padding:20px;overflow:auto;z-index:5}#voile[hidden]{display:none}#carte{width:100%;max-width:440px}h1{font:700 clamp(38px,10.5vw,52px)/1.02 var(--display);margin:0;text-wrap:balance}h2{font:700 42px/1.05 var(--display);margin:0}#carte p{margin:13px 0}.m{color:var(--muted)}
+.go{background:var(--accent);border:0;border-radius:11px;padding:13px 24px;color:#fff;font-size:20px;margin:8px 8px 0 0}.go.l{background:none;border:1px solid var(--line);color:var(--ink)}
+.js{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0 6px}.js button{background:#2a1c18;border:1px solid var(--line);border-radius:10px;padding:9px 2px;min-height:58px;line-height:1.15;font-size:17px}.js button:disabled{opacity:.35;cursor:default}.js small{display:block;color:var(--or);font-size:14px;letter-spacing:1px;min-height:16px}
+.et{font-size:44px;letter-spacing:6px;color:var(--or);line-height:1.1}.et i{font-style:normal;opacity:.22}.st{display:grid;grid-template-columns:1fr auto;gap:3px 14px;font:500 18px var(--ui);margin:14px 0}.st b{font-variant-numeric:tabular-nums}
+#noir{position:absolute;inset:0;background:#000;display:grid;place-items:center;font:700 58px var(--display);z-index:4}#noir[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.peur #cadre{animation:none}}
+</style></head><body><div id="jeu" style="--o:0">
+<div id="haut"><a href="index.html#codex">← Codex</a><span id="info"></span><div><button id="bs" aria-label="Couper le son">🔊</button><button id="bp" aria-label="Pause">⏸</button></div></div>
+<div id="couloir"><div id="jauge"><b><span style="all:unset">Harmonie</span><span id="hv" style="all:unset">65</span></b><span><i id="hb"></i></span><div id="rp"></div></div><div id="cadre"><div id="porte"></div></div></div>
+<div id="piste"><canvas id="c"></canvas><div id="jug" aria-hidden="true"></div><div id="gens"></div></div>
+<div id="noir" hidden>Toc.</div><div id="voile"><div id="carte"></div></div></div>
+<script>
+/* ---- les règles (sans affichage, pour pouvoir les tester) ---- */
+const LIGNES=[["lucifer","Lucifer","☕"],["manon","Manon","🥣"],["81","81","🍞"],["isidora","Isidora","🥐"]];
+const JOURS=[
+{j:"Lundi",k:4.5,b:84,m:12,d:0,h:"Chacun a son petit-déjeuner. Quand un plat arrive **sur la ligne**, touche la personne en dessous. En rythme, même une tartine grillée est une belle note."},
+{j:"Mardi",k:5,b:90,m:14,d:.28,h:"Ils ont plus faim : il y a des plats **entre les temps**. Écoute la musique, elle t'aide."},
+{j:"Mercredi",k:5.5,b:94,m:16,d:.28,l:.3,h:"Lucifer boit son café **à la paille**. Quand le plat a une longue traîne, reste appuyé jusqu'au bout."},
+{j:"Jeudi",k:6,b:98,m:17,d:.32,l:.25,x:.2,h:"Ils croquent parfois **à deux en même temps**. Touche les deux, ça fait un accord."},
+{j:"Vendredi",k:6.5,b:104,m:18,d:.36,l:.22,x:.16,f:.16,h:"Attention à la **fourchette qui racle** 🍴. C'est une fausse note : ne la touche surtout pas."},
+{j:"Samedi",k:7,b:110,m:20,d:.42,l:.2,x:.18,f:.14,p:1,h:"Le poney passe devant la table. Il **cache une colonne** et il ne se pousse pas. Fais confiance au rythme."},
+{j:"Dimanche",k:7.5,b:120,m:22,d:.5,l:.18,x:.24,f:.15,p:1,h:"Le grand petit-déjeuner du dimanche. Tout le monde est là, tout le monde a faim, et tout le monde croque en même temps."}];
+const INFINI={j:"Sans fin",b:92,inf:1,d:.25,l:.15,x:.1,f:.08,p:1,h:"La musique accélère toutes les quatre mesures. Tiens le plus longtemps possible."};
+const PARFAIT=.065,BON=.14;
+/* hasard à graine : un jour donné a toujours la même partition */
+const graine=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+function nouveau(J,g){const S={J,al:graine(g),notes:[],poney:[],t:-9,h:65,suite:0,maxSuite:0,parf:0,bien:0,rate:0,fausse:0,total:0,fin:null,fx:[],tb:0,mes:0,bpm:J.b,temps:[],der:-1,tenu:[null,null,null,null]};while(!J.inf&&S.mes<J.m||J.inf&&S.mes<6)mesure(S);return S}
+/* une mesure de quatre temps */
+function mesure(S){const J=S.J,al=S.al,dur=Math.min(1,S.mes/28),sus=k=>(J[k]||0)+(J.inf?dur*({d:.35,l:.08,x:.18,f:.12}[k]):0);if(J.inf&&S.mes&&S.mes%4===0)S.bpm=Math.min(200,S.bpm+5);const T=60/S.bpm,fin=!J.inf&&S.mes===J.m-1;let occ=-1;
+if(J.p&&S.mes>2&&!fin&&al()<.36)S.poney.push({l:Math.floor(al()*4),a:S.tb,z:S.tb+4*T});
+for(let k=0;k<8;k++){const t=S.tb+k*T/2,plein=k%2===0;if(plein)S.temps.push({t,k:k/2,m:S.mes});if(fin&&k>0||k<=occ)continue;if(!fin&&(plein?k===6&&al()<.2:al()>sus("d")))continue;
+let l;do l=Math.floor(al()*4);while(l===S.der&&al()<.72);S.der=l;
+if(plein&&al()<sus("f")&&!fin){S.notes.push({t,l,f:1});continue}
+if(plein&&k<=4&&al()<sus("l")){S.notes.push({t,l:0,d:T*1.5,m:S.mes});S.der=0;S.total++;occ=k+3;continue}
+S.notes.push({t,l,m:S.mes});S.total++;if(plein&&al()<sus("x")||fin){S.notes.push({t,l:(l+1+Math.floor(al()*3))%4,m:S.mes});S.total++}}
+S.tb+=4*T;S.mes++}
+const gagne=(S,v)=>{S.h=Math.max(0,Math.min(100,S.h+v));if(S.h<=0&&!S.fin)S.fin="porte"};
+function note(S,n,q){n.ok=q;if(q==="parfait"){S.parf++;gagne(S,2.6)}else{S.bien++;gagne(S,1.1)}S.suite++;S.maxSuite=Math.max(S.maxSuite,S.suite);S.fx.push([q,n.l,n])}
+function erreur(S,l,v,type){S.suite=0;gagne(S,-v);S.fx.push([type,l])}
+function avance(S,t){if(S.fin)return;S.t=t;
+for(const n of S.notes){if(n.ok||n.t>t+.2)continue;if(n.f){if(t>n.t+BON)n.ok="evitee"}else if(!n.ok&&t>n.t+BON){n.ok="ratee";S.rate++;erreur(S,n.l,S.J.inf?6+S.mes*.22:S.J.k,"ratee")}}
+S.tenu.forEach((n,l)=>{if(n&&t>=n.t+n.d){S.tenu[l]=null;n.finie=1;gagne(S,2);S.fx.push(["longue",l])}});
+if(S.J.inf){while(S.tb<t+7)mesure(S);if(S.notes.length>90)S.notes=S.notes.filter(n=>n.t+(n.d||0)>t-2)}else if(!S.fin&&t>S.tb+.5)S.fin="gagne"}
+function tape(S,l,t){if(S.fin)return;let n=null;for(const x of S.notes)if(x.l===l&&!x.ok&&Math.abs(x.t-t)<=BON+.03&&(!n||Math.abs(x.t-t)<Math.abs(n.t-t)))n=x;
+if(!n){if(t>-.2){S.fausse++;erreur(S,l,S.J.inf?4+S.mes*.12:S.J.k*.55,"vide")}return}
+if(n.f){n.ok="touchee";S.fausse++;erreur(S,l,14,"racle");return}
+note(S,n,Math.abs(n.t-t)<=PARFAIT?"parfait":"bien");if(n.d)S.tenu[l]=n}
+function lache(S,l,t){const n=S.tenu[l];if(!n||S.fin)return;S.tenu[l]=null;if(t>n.t+n.d-.2){n.finie=1;gagne(S,2);S.fx.push(["longue",l])}else{n.casse=1;erreur(S,l,6,"lachee")}}
+const precision=S=>S.total?Math.max(0,(S.parf+S.bien*.6-S.fausse*.4)/(S.J.inf?Math.max(1,S.parf+S.bien+S.rate):S.total)):0;
+const etoiles=S=>{const p=precision(S);return p>=.9?3:p>=.72?2:1};
+
+/* ---- l'affichage ---- */
+const $=i=>document.getElementById(i),COUL=["#e07a3c","#c98ad6","#8fb27a","#ef6f9d"],PLAT=LIGNES.map(l=>l[2]);
+const lire=(k,d)=>{try{const v=localStorage.getItem("codex-pdj-"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},ecrire=(k,v)=>{try{localStorage.setItem("codex-pdj-"+k,JSON.stringify(v))}catch(e){}};
+let ETO=lire("etoiles",[0,0,0,0,0,0,0]),REC=lire("record",0),son=lire("son",true),S=null,num=0,t=0,avant=0,marche=false,prochain=0,partic=[],secoue=0,W=0,H=0,X=1;
+$("gens").innerHTML=LIGNES.map((l,i)=>`<div class="g" style="--c:${COUL[i]}"><img src="img/perso/r-${l[0]}.webp" alt="" draggable="false">${l[1]}</div>`).join("");const GE=[...document.querySelectorAll(".g")];
+/* ---- la musique : une grille d'accords, et chaque personne joue une note de l'accord ---- */
+let A=null,bus=null;const ACC=[[0,4,7,12],[-3,0,4,9],[-7,-3,0,5],[-5,-1,2,7],[0,4,7,12],[4,7,11,16],[5,9,12,17],[-5,2,7,11]],hz=n=>261.63*2**(n/12),accord=m=>ACC[((m%8)+8)%8];
+function audio(){if(!A){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;A=new C;bus=A.createGain();const cp=A.createDynamicsCompressor();bus.connect(cp);cp.connect(A.destination)}bus.gain.value=son?.75:0;if(A.state==="suspended")A.resume()}
+function ton(f,q,d,v,type="sine",f2){if(!A||!son)return;const o=A.createOscillator(),g=A.createGain();q=Math.max(q,A.currentTime);o.type=type;o.frequency.setValueAtTime(f,q);if(f2)o.frequency.exponentialRampToValueAtTime(f2,q+d);g.gain.setValueAtTime(.0001,q);g.gain.linearRampToValueAtTime(v,q+.008);g.gain.exponentialRampToValueAtTime(.0001,q+d);o.connect(g);g.connect(bus);o.start(q);o.stop(q+d+.03)}
+let blanc=null;function bruit(q,d,v,fr,qf=1){if(!A||!son)return;if(!blanc){blanc=A.createBuffer(1,A.sampleRate*.5,A.sampleRate);const b=blanc.getChannelData(0);for(let i=0;i<b.length;i++)b[i]=Math.random()*2-1}q=Math.max(q,A.currentTime);const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=blanc;f.type="bandpass";f.frequency.value=fr;f.Q.value=qf;g.gain.setValueAtTime(v,q);g.gain.exponentialRampToValueAtTime(.0001,q+d);s.connect(f);f.connect(g);g.connect(bus);s.start(q,Math.random()*.2,d+.02)}
+const maint=()=>A?A.currentTime:0;
+function croque(n){const f=hz(accord(n.m)[n.l]+12),q=maint();ton(f,q,n.d?n.d+.2:.5,.2,"triangle");ton(f*2,q,.22,.07);bruit(q,.06,.3,[900,2600,1700,3200][n.l],1.4)}
+function faux(fort){const q=maint();ton(hz(1),q,.32,fort?.16:.09,"sawtooth",hz(0)*.97);ton(hz(6),q,.32,fort?.13:.07,"sawtooth",hz(5)*1.02);if(fort)bruit(q,.35,.25,4200,8)}
+/* la rythmique est posée un peu en avance sur l'horloge audio */
+function rythme(){if(!A)return;while(prochain<S.temps.length&&S.temps[prochain].t<t+.25){const b=S.temps[prochain++],q=A.currentTime+(b.t-t);if(b.t<t-.05)continue;const a=accord(b.m);ton(1500,q,.05,.045);bruit(q+30/S.bpm,.04,.05,7000,1);if(b.k%2===0)ton(hz(a[0]-24+(b.k?7:0)),q,.55,.24,"triangle");if(b.k===0)a.slice(0,3).forEach(n=>ton(hz(n),q,240/S.bpm*.95,.045))}}
+/* ---- la piste ---- */
+const cv=$("c"),x=cv.getContext("2d");function taille(){const r=$("piste").getBoundingClientRect();W=r.width;H=r.height;X=Math.min(2,devicePixelRatio||1);cv.width=W*X;cv.height=H*X}addEventListener("resize",taille);
+const VIT=1.75,ligneY=()=>H-$("gens").offsetHeight-34;
+function dessine(dt){x.setTransform(X,0,0,X,0,0);const Y=ligneY(),L=W/4;
+/* la terrasse : ciel, mer, puis la table */
+let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#f3b98a");g.addColorStop(.13,"#f7d9ae");g.addColorStop(.131,"#3f86a0");g.addColorStop(.24,"#2b6480");g.addColorStop(.241,"#7a4a32");g.addColorStop(1,"#4a2b1e");x.fillStyle=g;x.fillRect(0,0,W,H);
+x.fillStyle="#fff2cf";x.beginPath();x.arc(W*.72,H*.075,H*.033,0,7);x.fill();x.strokeStyle="#ffffff38";x.lineWidth=2;for(let i=0;i<5;i++){const y=H*(.15+i*.018),d=(t*14*(i%2?1:-1)+i*70)%60;x.beginPath();for(let a=-60;a<W+60;a+=60){x.moveTo(a+d,y);x.lineTo(a+d+22,y)}x.stroke()}
+x.fillStyle="#1d1210b8";x.fillRect(0,H*.241,W,H);for(let i=0;i<4;i++){x.fillStyle=COUL[i]+(GE[i].classList.contains("t")?"40":"14");x.fillRect(i*L+3,H*.0,L-6,H)}
+const px=n=>n*L+L/2,py=q=>Y-(q-t)/VIT*Y;
+if(S)for(const b of S.temps){const y=py(b.t);if(y<-10||y>Y+4)continue;x.fillStyle=b.k?"#ffffff14":"#ffffff40";x.fillRect(0,y,W,b.k?1:2)}
+/* la ligne bat au rythme d'Agent 47 */
+let bt=0;if(S){for(const b of S.temps)if(b.t<=t)bt=b.t;bt=Math.max(0,1-(t-bt)*3)}x.fillStyle=`rgba(232,191,98,${.55+.45*bt})`;x.fillRect(0,Y-2-bt,W,4+bt*2);for(let i=0;i<4;i++){x.strokeStyle=COUL[i];x.lineWidth=3;x.beginPath();x.arc(px(i),Y,Math.min(30,L*.33)+bt*2,0,7);x.stroke()}
+const R=Math.min(29,L*.32);x.textAlign="center";x.textBaseline="middle";
+if(S)for(const n of S.notes){const y=py(n.t);if(n.d&&!n.finie&&!n.casse&&n.ok!=="ratee"){const y2=py(n.t+n.d),yb=n.ok?Y:y;if(y2<H&&yb>-20){x.fillStyle=n.ok?"#ffd08add":"#e07a3c99";x.beginPath();x.roundRect(px(n.l)-R*.42,y2,R*.84,Math.max(0,yb-y2),R*.42);x.fill()}}
+if(n.ok&&n.ok!=="ratee"&&n.ok!=="evitee"||y<-R||y>H)continue;const r=n.ok==="ratee"||n.casse;x.globalAlpha=r?.3:n.f&&n.ok?.4:1;x.fillStyle=n.f?"#3a0d10":"#fff6e4";x.strokeStyle=n.f?"#ff3b46":COUL[n.l];x.lineWidth=4;x.beginPath();if(n.f){const k=R*1.02;x.moveTo(px(n.l),y-k);x.lineTo(px(n.l)+k,y);x.lineTo(px(n.l),y+k);x.lineTo(px(n.l)-k,y);x.closePath()}else x.arc(px(n.l),y,R,0,7);x.fill();x.stroke();x.fillStyle="#fff";x.font=`${R*1.12}px serif`;x.fillText(n.f?"🍴":PLAT[n.l],px(n.l),y+1);x.globalAlpha=1}
+if(S)for(const p of S.poney){const e=Math.min(1,Math.max(0,(t-p.a+.8)/.6)),s=Math.min(1,Math.max(0,(t-p.z)/.5));if(t<p.a-.8||t>p.z+.5)continue;const cx=-90+(px(p.l)+90)*(1-(1-e)**2)+(W+120-px(p.l))*s*s,cy=Y*.6;x.fillStyle="#3b241bf2";x.beginPath();x.ellipse(cx,cy,L*.52,Y*.2,0,0,7);x.fill();x.font=`${Math.min(92,L*.95)}px serif`;x.fillStyle="#fff";x.fillText("🐴",cx,cy-2);x.fillStyle="#d6323f";x.fillRect(cx-5,cy+Y*.09,10,Y*.07)}
+partic=partic.filter(p=>(p.v-=dt)>0);for(const p of partic){p.x+=p.dx*dt;p.y+=p.dy*dt;p.dy+=500*dt;x.globalAlpha=Math.min(1,p.v*3);x.fillStyle=p.c;if(p.s){x.font="22px serif";x.fillText(p.s,p.x,p.y)}else x.fillRect(p.x,p.y,5,5)}x.globalAlpha=1}
+const NOTES=["♪","♫","♩"];function eclat(l,ok){const Y=ligneY(),X0=l*W/4+W/8;for(let i=0;i<(ok?7:4);i++)partic.push({x:X0,y:Y,dx:(Math.random()-.5)*260,dy:-160-Math.random()*220,v:.7,c:ok?"#f3cf8e":"#d6323f",s:ok&&i<2?NOTES[i]:""})}
+let jt=0;function juge(m,c){const j=$("jug");j.textContent=m;j.style.color=c;j.classList.remove("on");void j.offsetWidth;j.classList.add("on")}
+let rt=0;const REAP={bon:["« C'est juste. J'ai vérifié. »","« Aucune fausse note. J'ai revérifié. »","« Je vais encore vérifier. »","« Nombre de menaces : zéro. »"],mal:["« C'était un demi-ton trop haut. »","« Je préfère ne pas noter ça. »","« Quelqu'un a croqué faux. »","« Je recompte. »"],peur:["« La porte vient de bouger. »","« Je recommande de croquer juste. »","« Vous êtes à onze mètres. »"],fork:["« C'était la fourchette. »","« Lucifer. Pose cette fourchette. »"]};
+function reaper(k,force){if(!force&&performance.now()-rt<2600)return;rt=performance.now();$("rp").textContent=choix(REAP[k])}const choix=a=>a[Math.floor(Math.random()*a.length)];
+function effets(){for(const[f,l,n]of S.fx){if(f==="parfait"||f==="bien"){croque(n);eclat(l,1);juge(f==="parfait"?(S.suite>=10&&S.suite%10===0?S.suite+" d'affilée !":"Parfait"):"Bien",f==="parfait"?"#ffd98a":"#fff6e4");if(S.suite%12===0)reaper("bon")}
+else if(f==="longue")eclat(l,1);else{faux(f==="racle");eclat(l,0);const c=GE[l];c.classList.add("k");setTimeout(()=>c.classList.remove("k"),260);juge({ratee:"Raté",vide:"Fausse note",racle:"Scrrrritch !",lachee:"Trop court"}[f],"#ff7a80");reaper(S.h<30?"peur":f==="racle"?"fork":"mal")}}S.fx.length=0}
+function boucle(p){requestAnimationFrame(boucle);const dt=Math.min(.05,(p-avant)/1000);if(marche){t+=(p-avant)/1000;avance(S,t);effets();rythme();const h=S.h;$("hb").style.width=h+"%";$("hv").textContent=Math.round(h);$("jeu").style.setProperty("--o",Math.max(0,(45-h)/45*.55).toFixed(3));$("jeu").classList.toggle("peur",h<30);$("info").textContent=S.J.inf?`${Math.floor(Math.max(0,t))} s · ${S.bpm} bpm`:`${S.J.j} · ${Math.max(0,Math.ceil(S.tb-t))} s`;if(S.fin)termine()}avant=p;dessine(dt)}
+/* ---- jouer ---- */
+const doigts=new Map(),bas=l=>{GE[l].classList.add("t");if(marche){tape(S,l,t);effets()}},leve=l=>{GE[l].classList.remove("t");if(marche){lache(S,l,t);effets()}};
+const pi=$("piste");pi.addEventListener("pointerdown",e=>{e.preventDefault();const r=pi.getBoundingClientRect(),l=Math.max(0,Math.min(3,Math.floor((e.clientX-r.left)/r.width*4)));doigts.set(e.pointerId,l);try{pi.setPointerCapture(e.pointerId)}catch(_){}bas(l)});const fin=e=>{if(doigts.has(e.pointerId)){const l=doigts.get(e.pointerId);doigts.delete(e.pointerId);leve(l)}};pi.addEventListener("pointerup",fin);pi.addEventListener("pointercancel",fin);pi.addEventListener("contextmenu",e=>e.preventDefault());
+const TOU={KeyD:0,KeyF:1,KeyJ:2,KeyK:3,Digit1:0,Digit2:1,Digit3:2,Digit4:3,ArrowLeft:0,ArrowDown:1,ArrowUp:2,ArrowRight:3};addEventListener("keydown",e=>{if(e.repeat||!$("voile").hidden)return;if(e.code==="Escape"||e.code==="KeyP")return pause();const l=TOU[e.code];if(l!=null){e.preventDefault();bas(l)}});addEventListener("keyup",e=>{const l=TOU[e.code];if(l!=null)leve(l)});
+function lance(i){num=i;audio();const J=i<7?JOURS[i]:INFINI;S=nouveau(J,i<7?i+7:Date.now()%1e6);t=-2.4;prochain=0;partic=[];$("rp").textContent="« Bonjour. Il est sept heures. »";rt=performance.now();$("voile").hidden=true;$("noir").hidden=true;taille();marche=true;
+/* Agent 47 donne le tempo */
+if(A)for(let k=4;k>0;k--)ton(k===4?1900:1500,A.currentTime-t-k*60/J.b,.06,.1)}
+const mm=h=>h.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>"),carte=h=>{$("noir").hidden=true;$("carte").innerHTML=h;$("voile").hidden=false;$("voile").scrollTop=0},clic=(i,f)=>{const b=$(i);if(b)b.onclick=f};
+const jours=()=>`<div class="js">${JOURS.map((J,i)=>`<button data-i="${i}" ${i&&!ETO[i-1]?"disabled":""}>${J.j}<small>${"★".repeat(ETO[i])}</small></button>`).join("")}<button data-i="7" ${ETO[2]?"":"disabled"}>Sans fin<small>${REC?REC+" s":""}</small></button></div>`;
+const brJours=()=>$("carte").querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>presente(+b.dataset.i));
+function accueil(){marche=false;S=null;$("info").textContent="";const p=Math.max(0,ETO.findIndex(e=>!e));carte(`<h1>Le petit-déjeuner harmonieux</h1><p>Sapienza, sept heures du matin. Au premier étage, derrière une porte de quatre cents kilos, quelqu'un déteste les fausses notes.</p><p>Tu es Takeshi. Tu ne peux pas empêcher les autres de croquer. Mais tu peux les faire croquer <b>juste</b>.</p><button class="go" id="g">${ETO[0]?"Continuer":"À table"}</button>${jours()}<p class="m">Mets le son, c'est de la musique. Trois jours gagnés ouvrent le mode sans fin.</p>`);clic("g",()=>presente(ETO.every(Boolean)?6:p));brJours()}
+function presente(i){marche=false;const J=i<7?JOURS[i]:INFINI;carte(`<h2>${J.j}</h2><p>${mm(J.h)}</p><p class="m">${matchMedia("(pointer:fine)").matches?"Au clavier : D, F, J, K (ou 1, 2, 3, 4). À la souris : clique dans la colonne.":"Joue avec tes deux pouces."} Agent 47 donne le tempo.</p><button class="go" id="g">Jouer</button><button class="go l" id="r">Retour</button>`);clic("g",()=>lance(i));clic("r",accueil);$("g").focus({preventScroll:true})}
+const stats=()=>`<div class="st"><span>Précision</span><b>${Math.round(precision(S)*100)} %</b><span>Parfaits</span><b>${S.parf}</b><span>Plus longue suite</span><b>${S.maxSuite}</b><span>Fausses notes et ratés</span><b>${S.fausse+S.rate}</b></div>`;
+function termine(){marche=false;const inf=S.J.inf;if(S.fin==="porte"){faux(true);$("jeu").style.setProperty("--o",1);setTimeout(()=>{$("noir").hidden=false;if(A){ton(95,A.currentTime,.25,.5,"sine",45);bruit(A.currentTime,.08,.4,300)}},650);setTimeout(()=>{const s=Math.floor(t),nv=inf&&s>REC;if(nv){REC=s;ecrire("record",s)}carte(inf?`<h2>${s} secondes</h2><p>${nv?"Nouveau record !":"Ton record : "+REC+" secondes."} Et puis la porte s'est ouverte.</p>${stats()}<button class="go" id="g">Rejouer</button><button class="go l" id="p">Copier mon score</button><button class="go l" id="r">Menu</button><p class="m" id="o" role="status"></p>`:`<h2>La porte s'est ouverte.</h2><p>${choix(["Lucifer s'est caché sous la table. Trop tard.","Agent 47 a déjà refait du café. Pour ceux qui restent.","81 a levé la main pour se dénoncer. Personne n'y a cru.","Isidora trouve que c'était très drôle."])}</p>${stats()}<button class="go" id="g">Réessayer</button><button class="go l" id="r">Menu</button>`);$("jeu").style.setProperty("--o",0);$("jeu").classList.remove("peur");clic("g",()=>lance(num));clic("r",accueil);clic("p",()=>partage(`J'ai tenu **${s} secondes** au petit-déjeuner harmonieux de Sapienza avant que la porte s'ouvre. 🥐🎶`))},1900);return}
+const e=etoiles(S),prem=num===6&&!ETO[6];ETO[num]=Math.max(ETO[num],e);ecrire("etoiles",ETO);
+setTimeout(()=>num===6&&prem?finale(e):bravo(e),700)}
+const et=e=>`<div class="et" aria-label="${e} étoile${e>1?"s":""} sur 3">${"★".repeat(e)}<i>${"★".repeat(3-e)}</i></div>`;
+function bravo(e){carte(`<h2>${S.J.j}, terminé !</h2>${et(e)}<p>${["","Ça ressemblait presque à de la musique.","C'était joli. Même le poney a hoché la tête.","Pas une miette de travers. « Aucune fausse note. J'ai vérifié. »"][e]}</p>${stats()}${num<6?'<button class="go" id="n">Jour suivant</button>':""}<button class="go ${num<6?"l":""}" id="g">Rejouer</button><button class="go l" id="r">Menu</button>`);clic("n",()=>presente(num+1));clic("g",()=>lance(num));clic("r",accueil)}
+function finale(e){carte(`<h2>Sept matins sans fausse note</h2>${et(e)}<p>Isidora arrive sur le pas de la porte. Une biscotte à la main, un grand sourire.</p><p>— Bah quoi ? Elle est insonorisée, la chambre, non ?</p><p>« … »</p><p>« Elle a raison. »</p><p>— Et tu pouvais pas prévenir AVANT ?</p><p>« Vous aviez l'air occupés. Ça m'a fait plaisir. »</p>${stats()}<button class="go" id="i">Mode sans fin</button><button class="go l" id="p">Copier pour Discord</button><button class="go l" id="r">Menu</button><p class="m" id="o" role="status"></p>`);clic("i",()=>presente(7));clic("r",accueil);clic("p",()=>partage(`J'ai survécu à **sept petits-déjeuners** à Sapienza : ${ETO.reduce((a,b)=>a+b)} étoiles sur 21. 🥐🎶`))}
+async function partage(m){m+="\nhttps://grandpatronluigi.github.io/petit-dejeuner.html";try{await navigator.clipboard.writeText(m);$("o").textContent="Copié ! Tu peux le coller sur Discord."}catch(e){$("o").textContent=m}}
+function pause(){if(!marche)return;marche=false;if(A)A.suspend();carte(`<h2>Pause</h2><p>Personne ne mâche.</p><button class="go" id="g">Reprendre</button><button class="go l" id="n">Recommencer</button><button class="go l" id="r">Menu</button>`);clic("g",()=>{audio();$("voile").hidden=true;S.tenu.fill(null);const c=t;let k=3;const d=()=>{if(k){juge(k--,"#fff6e4");setTimeout(d,520)}else{t=c;avant=performance.now();marche=true}};d()});clic("n",()=>lance(num));clic("r",()=>{audio();accueil()})}
+$("bp").onclick=pause;const ic=()=>{$("bs").textContent=son?"🔊":"🔇";$("bs").setAttribute("aria-label",son?"Couper le son":"Remettre le son")};$("bs").onclick=()=>{son=!son;ecrire("son",son);ic();if(bus)bus.gain.value=son?.75:0};ic();document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
+taille();accueil();requestAnimationFrame(p=>{avant=p;boucle(p)});
+</script></body></html>
