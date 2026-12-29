@@ -728,7 +728,7 @@ window.F3D = (function () {
     const orb = () => { const m = by.moon ? by.moon[0] : null, s = by.sun ? by.sun[0] : null; if (m) return { p: P(m, .8, .2, .07), sun: 0, c: m[1][0] }; if (s) return { p: P(s, .5, .3, .08), sun: 1, c: s[1][0] }; return null; };
     const set = (k, skip) => { o.k = k; o.skip = ["sky", ...skip]; };
     const f = o; let O = orb();
-    const own = { "codex-tome-8": ["guerre", 0, "255,90,60", "255,205,120", "90,20,70"], "codex-tome-9": ["solus", 0], "codex-t9-c2": ["solus", 1], "codex-t9-c3": ["bureau", 0], "codex-tome-10": ["terrasse", 1], "codex-t10-c1": ["terrasse", 0], "codex-t10-c3": ["terrasse", 0, "255,190,110", "110,140,230", "8,14,40"], "codex-t10-c2": ["trone", 3, "255,60,60", "120,110,255", "40,8,30"], mods: ["cubes", 0], "codex-quiz": ["biblio", 0], "codex-quiz-q": ["biblio", 1], "codex-quiz-end": ["biblio", 2] }[name] || LIEUX[name];
+    const own = { "codex-tome-8": ["guerre", 0, "255,90,60", "255,205,120", "90,20,70"], "codex-tome-9": ["solus", 0], "codex-t9-c2": ["solus", 1], "codex-t9-c3": ["bureau", 0], "codex-tome-10": ["terrasse", 1], "codex-t10-c1": ["terrasse", 0], "codex-t10-c2": ["trone", 3, "255,60,60", "120,110,255", "40,8,30"], mods: ["cubes", 0], "codex-quiz": ["biblio", 0], "codex-quiz-q": ["biblio", 1], "codex-quiz-end": ["biblio", 2] }[name] || LIEUX[name];
     if (own) { o.lieu = 1; set(own[0], B.map(b => b[0])); hue(own[2] || sky[0], own[3] || sky[1], own[4] || sky[0]); o.v = own[1]; return o; }
     if (name === "codex-chapitre-i-l-origine-de-kj") { set("cristal", ["galaxy", "glow"]); hue("255,40,50", "255,120,90", "60,10,30"); o.n = [.5, .0, .30, 0]; }
     else if (has("bands") && !has("galaxy")) { set("portes", ["bands", "glow"]); hue("217,180,91"); }
