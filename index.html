@@ -431,6 +431,8 @@ a.lockcard{grid-column:1/-1}
     de: ["Gesperrt", "Dieser Band wird am {d} freigeschaltet.", "Noch {t}.", "T", "Std", "Min", "s", "Hast du einen Code?", "Freischalten", "Falscher Code."],
     ru: ["Заблокировано", "Этот том откроется {d}.", "Осталось {t}.", "д", "ч", "мин", "с", "Есть код?", "Открыть", "Неверный код."]
   };
+  const QPE = { fr: ["Quel personnage es-tu ?", "32 questions sur ta personnalité, 16 personnages, et un résultat secret."], en: ["Which character are you? (in French)", "32 questions about your personality, 16 characters, and one secret result."], es: ["¿Qué personaje eres? (en francés)", "32 preguntas sobre tu personalidad, 16 personajes y un resultado secreto."], it: ["Che personaggio sei? (in francese)", "32 domande sulla tua personalità, 16 personaggi e un risultato segreto."], de: ["Welche Figur bist du? (auf Französisch)", "32 Fragen zu deiner Persönlichkeit, 16 Figuren und ein geheimes Ergebnis."], ru: ["Кто ты из персонажей? (на французском)", "32 вопроса о твоём характере, 16 персонажей и один секретный результат."] };
+  const qpe = i => (QPE[LANG] || QPE.en)[i];
   const lk = i => (LK[LANG] || LK.fr)[i];
   const noDate = g => g.lock >= 4102444800000;
   const lockDate = g => new Date(g.lock).toLocaleString(LANG, { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
@@ -571,7 +573,7 @@ a.lockcard{grid-column:1/-1}
       }).join("") + `</div>`;
     }
     const d = DATA[u];
-    return `<div class="group"><ol><li><a href="#${u}" ${current === u ? 'aria-current="true"' : ""}>${T("overview")}</a></li>${u === "codex" && d.quiz ? `<li><a href="#codex-quiz" ${current === "codex-quiz" ? 'aria-current="true"' : ""}>${T("quiz")}${DATA.codex.quiz === ORIGQ ? T("quiz_fr") : ""}</a></li>` : ""}</ol></div>` +
+    return `<div class="group"><ol><li><a href="#${u}" ${current === u ? 'aria-current="true"' : ""}>${T("overview")}</a></li>${u === "codex" && d.quiz ? `<li><a href="#codex-quiz" ${current === "codex-quiz" ? 'aria-current="true"' : ""}>${T("quiz")}${DATA.codex.quiz === ORIGQ ? T("quiz_fr") : ""}</a></li>` : ""}${u === "codex" ? `<li><a href="quel-personnage.html">${qpe(0)}</a></li>` : ""}</ol></div>` +
       d.groups.map(g => {
         const inside = g.id === current || g.sections.some(s => s.id === current);
         const L = isLocked(g);
@@ -604,7 +606,7 @@ a.lockcard{grid-column:1/-1}
                                 : `<a href="#${s.id}">${esc(s.title)}</a>`).join("") + `</div></section>`).join("");
     app.innerHTML = `<div class="shell">${sideHTML(u)}<article class="read over"><div class="inner">
       <div class="crumb">${esc(d.kicker)}</div><h1>${esc(d.name)}</h1>
-      <p class="tag">${esc(d.tagline)}</p>${u === "realite" ? `<a class="map3d" href="carte.html">${T("map3d")}</a>` : ["qualdi", "codex", "dieux"].includes(u) ? `<a class="onmap" href="carte.html#${u}">${T("onmap")}</a>` : ""}${d.role ? `<aside class="notice age"><b>${esc(T(u === "codex" ? "role_main" : "role_sec"))}</b> ${esc(T("role_" + u))}${u !== "codex" ? ` <a href="#codex">Codex Infinitum →</a>` : ""}</aside>` : ""}${d.part ? `<aside class="notice age"><b>${T("real_b")}</b> ${esc(T("part_" + u))} <a href="#realite">${T("real_link")}</a></aside>` : ""}${u === "codex" ? `<aside class="notice age"><b>${T("age_b")}</b> ${T("age_t")}</aside><aside class="notice"><b>${T("warn_b")}</b> ${T("warn_t")}</aside>` : u === "dieux" ? `<aside class="notice"><b>${T("warn_b")}</b> ${T("warn_d")}</aside>` : ""}<div class="facts">${facts}</div>${u === "codex" && d.quiz ? `<a class="quizcard" href="#codex-quiz"><b>${T("quiz_b")}</b><span>${T("quiz_t", { n: d.quiz.length })}${d.quiz === ORIGQ ? T("quiz_fr") : ""}</span></a>` : ""}${groups}</div></article></div>`;
+      <p class="tag">${esc(d.tagline)}</p>${u === "realite" ? `<a class="map3d" href="carte.html">${T("map3d")}</a>` : ["qualdi", "codex", "dieux"].includes(u) ? `<a class="onmap" href="carte.html#${u}">${T("onmap")}</a>` : ""}${d.role ? `<aside class="notice age"><b>${esc(T(u === "codex" ? "role_main" : "role_sec"))}</b> ${esc(T("role_" + u))}${u !== "codex" ? ` <a href="#codex">Codex Infinitum →</a>` : ""}</aside>` : ""}${d.part ? `<aside class="notice age"><b>${T("real_b")}</b> ${esc(T("part_" + u))} <a href="#realite">${T("real_link")}</a></aside>` : ""}${u === "codex" ? `<aside class="notice age"><b>${T("age_b")}</b> ${T("age_t")}</aside><aside class="notice"><b>${T("warn_b")}</b> ${T("warn_t")}</aside>` : u === "dieux" ? `<aside class="notice"><b>${T("warn_b")}</b> ${T("warn_d")}</aside>` : ""}<div class="facts">${facts}</div>${u === "codex" ? `<a class="quizcard" href="quel-personnage.html"><b>🎭 ${qpe(0)}</b><span>${qpe(1)}</span></a>` : ""}${u === "codex" && d.quiz ? `<a class="quizcard" href="#codex-quiz"><b>${T("quiz_b")}</b><span>${T("quiz_t", { n: d.quiz.length })}${d.quiz === ORIGQ ? T("quiz_fr") : ""}</span></a>` : ""}${groups}</div></article></div>`;
     addComments(u, T("com_on") + " " + d.name);
     wireSide(u, u);
   }

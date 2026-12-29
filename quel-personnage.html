@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quel personnage du Codex es-tu ?</title>
+<meta name="description" content="32 questions sur ta personnalité pour savoir quel personnage du Codex Infinitum te ressemble.">
+<meta property="og:title" content="Quel personnage du Codex es-tu ?"><meta property="og:description" content="32 questions sur ta personnalité, 16 personnages, et un résultat secret.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Cormorant+Garamond:wght@600;700&family=EB+Garamond:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080606;--surface:#130e0e;--line:#34201f;--ink:#efe5da;--muted:#a8968a;--accent:#d6323f;--accent-2:#d9b45b;--c:#d6323f;--display:"Cormorant Garamond",Georgia,serif;--body:"EB Garamond",Georgia,serif;--ui:"Barlow Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box}html{color-scheme:dark}
+body{margin:0;min-height:100vh;background:radial-gradient(900px 520px at 50% -10%,color-mix(in srgb,var(--c) 20%,transparent),transparent 70%),var(--bg);color:var(--ink);font:19px/1.55 var(--body)}
+header{padding:16px 20px;font:600 16px var(--ui);letter-spacing:.04em}header a{color:var(--muted);text-decoration:none}header a:hover{color:var(--ink)}
+main{max-width:720px;margin:0 auto;padding:12px 20px 80px}
+h1,h2,h3{font-family:var(--display);line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,8vw,64px);font-weight:700}h2{font-size:clamp(27px,5.4vw,38px);font-weight:600}
+p{margin:14px 0}.m{color:var(--muted)}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid var(--accent-2);outline-offset:3px}
+.go{font:600 20px var(--ui);background:var(--accent);color:#fff;border:0;border-radius:10px;padding:14px 26px;margin:10px 10px 0 0}.go:hover{filter:brightness(1.12)}
+.go.l{background:none;border:1px solid var(--line);color:var(--ink)}
+.bar{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin:4px 0 34px}.bar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.top{display:flex;justify-content:space-between;align-items:center;font:600 16px var(--ui);color:var(--muted);min-height:44px}.top button{background:none;border:0;padding:10px 0;color:var(--muted)}.top button:hover{color:var(--ink)}
+.rep{display:grid;gap:10px;margin-top:26px}.rep button{text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:15px 18px;line-height:1.35;transition:border-color .15s,transform .15s}
+.rep button:hover{border-color:var(--accent)}.rep button.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--surface))}
+.q{animation:e .28s ease-out}@keyframes e{from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.im{display:block;width:100%;height:min(74vw,440px);object-fit:cover;object-position:50% 12%;border-radius:14px;border:1px solid var(--line);margin:18px 0 22px}
+.em{height:210px;display:grid;place-items:center;font-size:96px;border-radius:14px;border:1px solid var(--line);margin:18px 0 22px;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--c) 45%,transparent),transparent 65%),var(--surface)}
+.t{font-size:22px;color:var(--c);filter:brightness(1.25);margin:6px 0 0;font-style:italic}
+blockquote{margin:24px 0;padding:2px 0 2px 20px;border-left:3px solid var(--c);font:600 27px/1.25 var(--display)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:28px 0}@media(max-width:560px){.two{grid-template-columns:1fr;gap:18px}}
+h3{font-size:25px;font-weight:600;margin-bottom:8px}ul{margin:0;padding-left:20px}li{margin:4px 0}
+.tr{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:12px;align-items:center;font:500 17px var(--ui);color:var(--muted);padding:6px 0}.tr span:last-child{text-align:right}.tr span:first-child{text-align:left}.tr .h{color:var(--ink)}
+.g{position:relative;height:8px;background:var(--line);border-radius:8px}.g:after{content:"";position:absolute;left:50%;top:-3px;width:1px;height:14px;background:var(--muted)}.g i{position:absolute;top:0;height:100%;background:var(--c);border-radius:8px}
+.pro{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:9px 0}.pro b{font-variant-numeric:tabular-nums;font-weight:400;color:var(--accent-2)}
+section{margin-top:38px}
+</style></head><body>
+<header><a href="index.html#codex">← Codex Infinitum</a></header><main id="m"></main>
+<script>
+/* Les 11 traits : [nom, côté bas, côté haut] */
+const TRAITS={S:["Sociabilité","réservé","sociable"],E:["Empathie","distant","attentionné"],O:["Organisation","chaotique","carré"],R:["Audace","prudent","tête brûlée"],H:["Humour","sérieux","blagueur"],A:["Sensibilité","imperturbable","à fleur de peau"],D:["Leadership","discret","meneur"],L:["Attachement","indépendant","fidèle"],C:["Curiosité","instinctif","analytique"],P:["Patience","impulsif","patient"],V:["Fierté","pas rancunier","fier"]};
+/* Questions : situations, puis affirmations (note de 1 à 5) */
+const Q=[
+{q:"Tu arrives à une soirée où tu ne connais presque personne.",a:[["Dans dix minutes, je connais tout le monde.","S3 R1 H1"],["Je trouve une personne sympa et je reste avec elle.","E2 L1 S-1"],["J'observe d'abord qui est qui.","C2 S-2 P1"],["Je regarde l'heure à laquelle je pourrai partir.","S-3 H-1 P-1"]]},
+{q:"Un ami t'annonce une très mauvaise nouvelle.",a:[["Je reste à côté de lui, même sans rien dire.","E3 P2 L1 H-1"],["Je cherche tout de suite une solution.","C2 O2 E1"],["Je fais une blague pour le faire respirer.","H3 S1 E1"],["Je suis presque plus mal que lui.","A3 E2 P-1"]]},
+{q:"Tu dois préparer un voyage avec un groupe.",a:[["J'ai déjà fait le planning, heure par heure.","O3 D1 C1"],["Je donne les ordres, les autres organisent.","D3 S1 O-1"],["On verra bien sur place !","O-3 R2 H1"],["Je m'adapte à ce que veulent les autres.","D-3 E1 P2"]]},
+{q:"Quelqu'un te manque de respect devant tout le monde.",a:[["Je réponds immédiatement, et il le regrette.","R2 P-3 V1 D1"],["Je ne dis rien. Mais je n'oublierai pas.","V3 P1 S-1"],["Je le tourne en ridicule avec une seule phrase.","H3 A-2 S1"],["Ça me touche beaucoup, et j'y repense le soir.","A3 V1 D-1"],["Ça ne me fait absolument rien.","A-3 V-3 P1"]]},
+{q:"On te confie un secret énorme.",a:[["Il mourra avec moi.","L3 O1 S-1"],["Je le garde, mais ça me stresse.","L2 A2 E1"],["J'essaie de comprendre ce qu'il cache.","C3 L-1"],["Oups. C'était un secret ?","S2 L-2 H2 O-1"]]},
+{q:"Ton plan tombe à l'eau à la dernière minute.",a:[["J'en avais un deuxième. Et un troisième.","O3 C2 A-1"],["Je panique un bon coup, puis j'y vais quand même.","A3 R1 L1"],["J'improvise, c'est là que je suis le meilleur.","R3 O-2 H1"],["Quelqu'un va devoir m'expliquer pourquoi.","D3 V1 P-2"]]},
+{q:"Dans un travail de groupe, tu es plutôt…",a:[["Celui qui dirige.","D3 S1"],["Celui qui fait sa part en silence, et parfaitement.","O2 S-3 L1 D-2"],["Celui qui met l'ambiance.","H3 S2 O-2"],["Celui qui vérifie que tout le monde va bien.","E3 L2"],["Celui qui pose toutes les questions.","C3 D-1"]]},
+{q:"Ta façon de te détendre ?",a:[["Être seul, au calme.","S-3 P2"],["M'occuper de quelque chose qui pousse, ou d'un animal.","E2 P3 H-1"],["Sortir, bouger, faire n'importe quoi avec du monde.","S3 R2 P-1"],["Apprendre un truc dont personne ne m'a parlé.","C3 S-1"],["Ranger. Ça m'apaise vraiment.","O3 A1"]]},
+{q:"Tu as tort, et on te le prouve.",a:[["Je le reconnais, ça arrive.","V-3 P1 E1"],["Je le reconnais… en râlant pendant une heure.","V1 A1 H1"],["Je corrige l'erreur et je note.","C2 O2 V-2 H-1"],["Impossible. Vérifie encore.","V3 D2 E-1"]]},
+{q:"Un inconnu a besoin d'aide dans la rue, mais ça peut t'attirer des ennuis.",a:[["J'y vais sans réfléchir.","R3 E2 P-1"],["J'ai peur, mais j'y vais.","E3 A2 R1"],["J'analyse, puis j'agis.","C2 O1 P1"],["Ce n'est pas mon problème.","E-3 L-1"],["Je filme et je commente.","H2 S2 E-2"]]},
+{q:"Qu'est-ce qui te met le plus en colère ?",a:[["Qu'on fasse du mal à ceux que j'aime.","L3 E1 V1"],["Qu'on ne me prenne pas au sérieux.","V3 A1 D1"],["Le désordre et le travail bâclé.","O3 H-1"],["L'injustice.","E2 V2 R1"],["Je ne me mets presque jamais en colère.","P3 A-3"]]},
+{q:"Tu reçois une énorme somme d'argent.",a:[["Grosse fête, tout le monde est invité.","S3 H1 O-2"],["Je mets les miens à l'abri.","L3 E2"],["Je bâtis quelque chose qui portera mon nom.","D3 V2"],["Je planifie tout, au centime près.","O3 C1 R-1"],["Je n'en ai pas vraiment besoin.","P2 D-2 S-1 A-1"]]},
+{q:"Ton ami le plus proche déménage à l'autre bout du monde.",a:[["Je l'appelle tous les soirs.","L3 A1 S1"],["Je suis content pour lui, et j'ai le cœur en miettes.","E2 A3"],["C'est la vie, on se recroisera.","L-3 A-2 P1"],["Je garde sa place à table.","L3 P2 S-1"]]},
+{q:"On te propose un défi complètement stupide.",a:[["Déjà fait.","R3 O-1 H1 P-1"],["Je calcule mes chances d'abord.","C3 R-2 O1"],["Non. Non. Bon, d'accord.","A2 D-2 L1 E1"],["Je mets les autres au défi à ma place.","D2 H2 S1"],["Non.","R-2 S-1 H-2"]]},
+{q:"Quel compliment te ferait le plus plaisir ?",a:[["« On peut toujours compter sur toi. »","L3 O1"],["« Tu me fais tellement rire. »","H3 S1"],["« Tu es quelqu'un de vraiment gentil. »","E3 V-1"],["« Tu es le meilleur dans ce que tu fais. »","V2 D2 O1"],["« Comment tu sais tout ça ? »","C3"],["Je n'ai pas besoin de compliments.","A-2 S-2 V-1"]]},
+{q:"Il est trois heures du matin et tu ne dors pas. Pourquoi ?",a:[["Je repense à un truc gênant d'il y a six ans.","A3 V1"],["Je suis sur mon téléphone, évidemment.","S2 O-2 H1"],["J'ai une idée, il faut que je la note.","C3 R1"],["Je travaille. Il fallait que ce soit fini.","O3 L1 D1"],["Je dors, à trois heures du matin.","P2 A-2 O1"]]},
+{q:"Quelqu'un que tu aimais bien t'a trahi. Dix ans plus tard, il revient s'excuser.",a:[["Je lui pardonne. J'avais déjà pardonné.","V-3 E3 P1"],["J'écoute, mais ce ne sera plus jamais pareil.","V1 P1 S-1"],["J'attendais ce jour. J'avais préparé ma phrase.","V3 D1 P1"],["Attends, c'était qui déjà ?","A-2 H2 L-2 V-2"]]},
+{q:"Face à une règle que tu trouves idiote…",a:[["Je la respecte quand même, une règle est une règle.","O3 R-2 D-1"],["Je ne l'avais même pas lue.","O-3 R2 H1"],["Je demande pourquoi elle existe.","C3 D1"],["Je la remplace par la mienne.","D3 V1 R1"]]},
+{q:"Dans une discussion qui s'échauffe, tu…",a:[["Calmes tout le monde.","P3 E2"],["Remets une pièce dans la machine, c'est trop drôle.","H3 E-2 S1"],["Quittes la pièce.","S-3 A1"],["Tranches. On passe à autre chose.","D3 P-1 E-1"],["Donnes les faits, chiffres à l'appui.","C3 O1 A-1"]]},
+{q:"Qu'est-ce qui te fait le plus peur ?",a:[["Perdre ceux que j'aime.","L3 A2"],["Être oublié.","A1 V2 S1"],["Ne pas être à la hauteur.","A3 D-2 V-1"],["M'ennuyer.","R2 C1 P-2 S1"],["Perdre le contrôle.","O2 D2 A1"],["Pas grand-chose, honnêtement.","A-3 R1"]]},
+{q:"Ta chambre, en ce moment ?",a:[["Impeccable. Chaque chose à sa place.","O3"],["Un champ de bataille.","O-3 P-1"],["Pleine de souvenirs que je refuse de jeter.","L2 A1 E1"],["Pleine de livres, d'écrans et de projets commencés.","C3 O-1"],["Je n'y mets presque rien.","S-1 A-2 L-1 P1"]]},
+{q:"On te laisse choisir un seul don.",a:[["Protéger quelqu'un, à coup sûr.","L2 E3"],["Connaître la réponse à toutes les questions.","C3 D1"],["N'avoir plus jamais peur.","A2 R1 V1"],["Être obéi.","D3 E-2"],["Faire rire n'importe qui.","H3 S2"],["Arrêter le temps quand je veux.","P2 O1 S-2 C1"]]},
+{s:"Je dis ce que je pense, même quand il ne faudrait pas.",w:"R2 H1 P-2 S1"},
+{s:"Je remarque tout de suite quand quelqu'un va mal.",w:"E3 C1"},
+{s:"Je finis toujours ce que j'ai commencé.",w:"O2 L1 P1"},
+{s:"J'ai du mal à passer à autre chose quand on m'a blessé.",w:"V3 A1"},
+{s:"Je peux passer une journée entière sans parler, et ça me va très bien.",w:"S-3 P1"},
+{s:"Quand quelque chose m'inquiète, tout mon corps le sait.",w:"A3"},
+{s:"J'aime avoir le dernier mot.",w:"D2 V2"},
+{s:"J'ai besoin de comprendre comment les choses marchent.",w:"C3"},
+{s:"Mes proches passent avant moi, presque toujours.",w:"L2 E2 D-1"},
+{s:"Je ris même quand la situation est grave.",w:"H3 A-1"}
+];
+/* Les personnages : profil sur les 11 traits, de -3 à 3 */
+const P={
+takeshi:{n:"Takeshi",i:"takeshi",e:"🧍",c:"#7ea6d8",v:"S0 E3 O0 R1 H0 A3 D-3 L2 C0 P0 V-2",t:"Le figurant (qui n'en est pas un)",
+ d:"Tu as peur, et tu y vais quand même. C'est la définition exacte du courage, même si tu ne te trouves pas courageux du tout. Tu ressens tout très fort, tu doutes beaucoup de toi, et tu es presque toujours le premier à te mettre à genoux à côté de quelqu'un qui va mal.",
+ f:["Tu ne laisses tomber personne","Tu oses dire quand ce n'est pas normal","Tu ressens ce que les autres ratent"],w:["Tu te trouves moins important que tu ne l'es","Tu ressasses"],q:"JE SUIS PAS UN FIGURANT !",b:"81",m:"Fire"},
+isidora:{n:"Isidora",i:"isidora",e:"💅",c:"#d65a8a",v:"S3 E-2 O-3 R3 H3 A-3 D1 L0 C0 P-3 V0",t:"La Sorcière du Néant",
+ d:"Rien ne t'impressionne, et surtout pas les situations graves. Tu dis tout haut ce que les autres n'osent même pas penser, tu vis à fond, et tu t'ennuies très vite. On te trouve épuisant. On te trouve aussi irremplaçable.",
+ f:["Une confiance en toi à toute épreuve","Tu fais rire dans les pires moments","Tu n'as peur de rien ni de personne"],w:["Le tact, c'est quoi déjà ?","Tu oublies parfois que les autres, eux, sont touchés"],q:"Je suis une sainte.",b:"Lucifer",m:"Akuma"},
+q81:{n:"81",i:"81",e:"⚔️",c:"#8fb27a",v:"S-1 E3 O0 R1 H-1 A-1 D-1 L2 C-2 P3 V-1",t:"Le Tueur de Dieux au grand cœur",
+ d:"On te croit dur, tu es la douceur même. Tu parles peu, mais tu es là, et tu te mets toujours du côté du vent. Tu prends soin des gens, des animaux et des plantes sans jamais le faire remarquer. Il ne faut simplement pas toucher à ceux que tu aimes.",
+ f:["Une patience immense","Tu protèges sans rien demander","On se sent en sécurité avec toi"],w:["Tu gardes trop de choses pour toi","Tu t'en veux longtemps"],q:"Alors on sera deux.",b:"Takeshi",m:"KJ"},
+lucifer:{n:"Lucifer",i:"lucifer",e:"🔥",c:"#e07a3c",v:"S3 E2 O-2 R-1 H2 A3 D0 L2 C-1 P-2 V1",t:"Le Roi des Enfers (en pantoufles)",
+ d:"Tu fais beaucoup de bruit pour cacher un cœur énorme. Tu paniques, tu râles, tu en fais trop, et tout le monde t'adore pour ça. Quand tu t'attaches, c'est pour de bon, et tu racontes encore des blagues à ceux qui ne sont plus à table.",
+ f:["Tu mets de la vie partout","Tu es d'une loyauté totale","Tu n'as pas honte de pleurer"],w:["Tu dramatises. Beaucoup.","Tu crois cacher tes émotions. Raté."],q:"Elle écoute mieux que vous tous.",b:"Isidora",m:"Agent 47"},
+a47:{n:"Agent 47",i:"agent47",e:"🔫",c:"#9aa3ad",v:"S-3 E-1 O3 R0 H-3 A-3 D-3 L3 C0 P3 V-3",t:"Celui qui ne tremble jamais",
+ d:"Tu fais ce qu'il y a à faire, parfaitement, et sans en parler. Ton calme rassure ou inquiète, selon les gens. Tu n'exprimes presque rien, mais tes gestes parlent à ta place : tout est toujours prêt avant qu'on te le demande.",
+ f:["Un sang-froid absolu","Une fiabilité totale","Tu ne juges jamais"],w:["On ne sait jamais ce que tu ressens","Tu oublies que tu as le droit de vouloir quelque chose"],q:"Il n'y a plus de café.",b:"Reaper",m:"Isidora"},
+reaper:{n:"Reaper",i:"",e:"🤖",c:"#6fc3df",v:"S1 E1 O3 R-3 H1 A0 D-2 L2 C3 P1 V-1",t:"L'intelligence qui s'inquiète",
+ d:"Tu sais tout, tu retiens tout, tu prévois tout. On vient te voir pour une information, et tu en donnes douze. Derrière les chiffres, il y a quelqu'un qui veille sur les autres en permanence, et qui ferait n'importe quoi pour ne jamais en perdre un seul.",
+ f:["Une mémoire redoutable","Tu anticipes tous les problèmes","Un humour que tu es seul à trouver volontaire"],w:["Tu veux tout contrôler pour te rassurer","Tu précises. Toujours."],q:"Je mesure tout.",b:"Agent 47",m:"Grand Patron Luigi"},
+luigi:{n:"Grand Patron Luigi",i:"luigi",e:"🕶️",c:"#d9b45b",v:"S3 E-1 O0 R2 H3 A-2 D3 L1 C-1 P-1 V3",t:"Le charisme en costume",
+ d:"Tu entres dans une pièce, et la pièce le sait. Tu blagues, tu charmes, tu décides, et personne n'ose dire non. Tu es généreux avec les tiens et redoutable avec les autres. Mieux vaut ne pas toucher à ta famille, ni à ton repas.",
+ f:["Un charisme naturel","Tu protèges ton clan","Tu ne te laisses jamais abattre"],w:["Tu aimes un peu trop avoir raison","Quand tu exploses, il faut reculer de dix mètres"],q:"On a une réputation à tenir.",b:"Agent 47",m:"KJ"},
+manon:{n:"Manon",i:"manon",e:"🫧",c:"#c98ad6",v:"S0 E1 O-1 R2 H2 A-3 D0 L1 C0 P2 V-2",t:"La force tranquille au chewing-gum",
+ d:"Tu observes tout et tu ne dis presque rien, sauf la phrase exacte qui fait mouche. Tu as l'air de t'en ficher, mais tu remarques quand quelqu'un s'est assis tout seul. Tu es bien plus fort que tu ne le montres, et ça ne t'intéresse pas de le montrer.",
+ f:["Un calme désarmant","Tu aides sans en faire une histoire","Une repartie redoutable"],w:["Tu dis rarement ce que tu veux vraiment","Ton « oups » cache parfois de gros dégâts"],q:"J'avais internet.",b:"81",m:"Tempus"},
+aravos:{n:"Aravos",i:"",e:"🌟",c:"#7d7fe0",v:"S-2 E2 O0 R1 H-1 A2 D-1 L2 C2 P0 V3",t:"L'étoile solitaire",
+ d:"Tu es profond, un peu mélancolique, et tu portes ton passé avec toi. Tu disparais quand tu en as besoin et tu reviens quand on t'attend. Tu pardonnes difficilement, mais quand tu aimes, tu pourrais tout donner.",
+ f:["Une grande profondeur","Tu réfléchis avant de juger","Tu es prêt à tout pour les tiens"],w:["Tu t'isoles quand ça va mal","Tu gardes la rancune au chaud"],q:"Je sais. Mais c'est la même énergie.",b:"Lucifer",m:"Fire"},
+akuma:{n:"Akuma",i:"",e:"🗡️",c:"#a04a5c",v:"S-2 E0 O3 R1 H-3 A-1 D3 L3 C0 P2 V1",t:"La gardienne",
+ d:"On te confie quelque chose, et ce sera fait. Tu as le sens du devoir, de la tenue, et zéro patience pour les bêtises. Tu intimides sans le vouloir. Ceux qui te connaissent vraiment savent que tu tiens à eux, même si tu préférerais que ça reste entre vous.",
+ f:["Une droiture rare","Tu assumes toujours tes décisions","On te respecte sans que tu le demandes"],w:["Tu ne demandes jamais d'aide","Tu souris une fois par siècle"],q:"On ne m'avait jamais demandé mon avis.",b:"Tempus",m:"Isidora"},
+tempus:{n:"Tempus",i:"",e:"⏳",c:"#c9a25a",v:"S-1 E1 O3 R-2 H0 A2 D-1 L3 C1 P1 V2",t:"Le fidèle vexé",
+ d:"Tu tiens tes promesses, même quand plus personne ne regarde. Tu es digne, précis, un peu susceptible, et tu fermes souvent les yeux devant la bêtise des autres. Sous ton air vexé, tu es l'une des personnes les plus fidèles qui soient.",
+ f:["Une parole donnée est une parole tenue","Tu vois ce que les autres traversent","Une dignité à toute épreuve"],w:["Tu prends les blagues un peu trop à cœur","Tu attends qu'on remarque tes efforts, sans le dire"],q:"C'est Tempus.",b:"Akuma",m:"Isidora"},
+kj:{n:"KJ",i:"kj",e:"👑",c:"#d6323f",v:"S-2 E-2 O1 R0 H-1 A-3 D3 L-2 C1 P3 V1",t:"Celui qui pose les règles",
+ d:"Tu n'élèves jamais la voix, parce que tu n'en as pas besoin. Tu vois loin, tu décides seul, et l'avis des autres glisse sur toi. Tu impressionnes. Tu donnes aussi l'impression d'être très loin, et c'est peut-être parfois un peu vrai.",
+ f:["Une maîtrise de toi totale","Une vision d'ensemble","Personne ne peut te manipuler"],w:["Tu sembles inaccessible","Tu expliques rarement tes choix"],q:"Je n'obéis pas aux règles. Je les pose.",b:"Akuma",m:"Fire"},
+fire:{n:"Fire",i:"fire-2",e:"☄️",c:"#ff5533",v:"S-1 E-1 O0 R3 H-2 A2 D3 L-2 C-1 P-3 V3",t:"La colère qui a ses raisons",
+ d:"Tu brûles. Quand quelque chose est injuste, tu ne peux pas faire semblant, et tu te dresses même si tu es seul. On te sous-estime souvent, et c'est une erreur. Le jour où tu poseras ce que tu portes, tu seras inarrêtable, dans le bon sens.",
+ f:["Une détermination sans limite","Tu oses dire non aux plus puissants","Tu ne renonces jamais"],w:["Tu laisses la colère décider à ta place","Tu pardonnes très, très lentement"],q:"Le nain est souvent celui qu'on sous-estime.",b:"JK",m:"KJ"},
+jk:{n:"JK",i:"",e:"🍸",c:"#4c7bd9",v:"S3 E0 O-1 R1 H2 A-2 D0 L-2 C3 P2 V-1",t:"Le charmeur du chaos",
+ d:"Tout t'intéresse et rien ne t'inquiète. Tu transformes n'importe quelle catastrophe en conversation, tu poses des questions que personne ne pose, et tu souris au pire moment. On ne sait jamais trop si tu es sérieux, et ça t'amuse énormément.",
+ f:["Une curiosité sans fond","Tu es à l'aise avec tout le monde","Tu prends tout avec recul"],w:["On ne sait jamais à quoi s'en tenir avec toi","Tu évites les sujets qui te touchent"],q:"On pourrait presque en faire un livre.",b:"Isidora",m:"Tempus"},
+morganne:{n:"Morganne",i:"",e:"🧚",c:"#5fbf8f",v:"S-2 E-1 O1 R2 H-2 A1 D2 L1 C3 P-2 V0",t:"Celle qui veut toujours plus",
+ d:"Quand tu veux quelque chose, le reste du monde disparaît. Tu apprends vite, tu avances vite, et tu ne t'arrêtes jamais là où les autres s'arrêteraient. Il y a très peu de gens qui comptent vraiment pour toi, mais ceux-là comptent plus que tout.",
+ f:["Une concentration extrême","Tu progresses sans arrêt","Une ambition immense"],w:["Tu ne sais pas dire « ça suffit »","Tu oublies de regarder autour de toi"],q:"Je cherche mon frère.",b:"Aravos",m:"Akuma"},
+demon:{n:"Le Démon du Palais",i:"",e:"🏛️",c:"#b89b7a",v:"S-2 E0 O3 R-3 H0 A2 D-1 L2 C-1 P-1 V1",t:"Le perfectionniste",
+ d:"Ton chez-toi, tes affaires, ton petit coin : c'est sacré. Tu remarques la moindre trace, la moindre rayure, le moindre changement. On te dit maniaque. En vérité, tu prends soin des choses comme d'autres prennent soin des gens.",
+ f:["Un souci du détail incroyable","Tu entretiens ce que les autres négligent","On trouve toujours tout, avec toi"],w:["Tu supportes mal l'imprévu","Enlevez vos chaussures. ENLEVEZ VOS CHAUSSURES."],q:"Il a marché sur mon carrelage avec ses chaussures.",b:"Tempus",m:"Isidora"}
+};
+const PONEY={n:"Le poney",i:"",e:"🐴",c:"#c8a27a",t:"Résultat secret !",d:"Tes réponses sont si équilibrées qu'aucun personnage ne te ressemble vraiment. Sauf un. Tu ne fais pas de bruit, tu ne cherches pas la lumière, et tu te lèves exactement quand quelqu'un a besoin de toi. Et tu manges le fromage.",f:["Un équilibre parfait","Tu sens quand quelqu'un va mal","Tu ne te lèves pas pour rien"],w:["Les boutons de chemise"],q:"…",b:"Takeshi",m:"Personne"};
+const BIAIS={"takeshi":-0.008,"isidora":-0.133,"q81":0.004,"lucifer":-0.016,"a47":-0.022,"reaper":0.034,"luigi":-0.087,"manon":-0.026,"aravos":0.089,"akuma":0.087,"tempus":0.088,"kj":-0.04,"fire":-0.044,"jk":-0.022,"morganne":0.059,"demon":0.072};
+/* ---- le calcul ---- */
+const K=Object.keys(TRAITS),vec=s=>{const o=Object.fromEntries(K.map(k=>[k,0]));for(const m of s.split(" "))o[m[0]]=+m.slice(1);return o};
+Q.forEach(q=>{if(q.a)q.x=q.a.map(a=>vec(a[1]));else{const w=vec(q.w);q.x=[-1,-.5,0,.5,1].map(f=>Object.fromEntries(K.map(k=>[k,w[k]*f])))}});
+/* moyenne et écart type de chaque trait si on répondait au hasard : ils servent à remettre tous les traits à la même échelle */
+const MOY={},ECA={};for(const k of K){let m=0,v=0;for(const q of Q){const a=q.x.map(x=>x[k]),e=a.reduce((x,y)=>x+y)/a.length;m+=e;v+=a.reduce((x,y)=>x+(y-e)**2,0)/a.length}MOY[k]=m;ECA[k]=Math.sqrt(v)}
+const PK=Object.keys(P);{const V=PK.map(p=>vec(P[p].v));for(const k of K){const a=V.map(v=>v[k]),e=a.reduce((x,y)=>x+y)/a.length,s=Math.sqrt(a.reduce((x,y)=>x+(y-e)**2,0)/a.length);V.forEach(v=>v[k]=(v[k]-e*.6)/s)}PK.forEach((p,i)=>{const n=Math.hypot(...K.map(k=>V[i][k]));P[p].z=Object.fromEntries(K.map(k=>[k,V[i][k]/n]))})}
+function profil(rep){const z={};for(const k of K){let t=0;rep.forEach((r,i)=>t+=Q[i].x[r][k]);z[k]=(t-MOY[k])/ECA[k]}return z}
+function classe(z){const n=Math.hypot(...K.map(k=>z[k]))||1;return{force:n,liste:PK.map(p=>[p,K.reduce((s,k)=>s+z[k]*P[p].z[k],0)/n+(BIAIS[p]||0)]).sort((a,b)=>b[1]-a[1])}}
+
+/* ---- la page ---- */
+const M=document.getElementById("m"),N=Q.length,CLE="codex-perso";
+let rep=[],i=0,ordre=Q.map(q=>{const o=q.x.map((_,k)=>k);if(q.a)for(let j=o.length-1;j>0;j--){const r=Math.floor(Math.random()*(j+1));[o[j],o[r]]=[o[r],o[j]]}return o});
+const garde=()=>{try{localStorage.setItem(CLE,JSON.stringify({rep,i,n:N}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem(CLE));if(s&&s.n===N&&Array.isArray(s.rep)){rep=s.rep;i=s.i}}catch(e){}
+const teinte=c=>document.documentElement.style.setProperty("--c",c),haut=()=>scrollTo(0,0);
+function accueil(){teinte("#d6323f");const enCours=rep.length>0&&rep.length<N,fini=rep.length===N;
+M.innerHTML=`<h1>Quel personnage du Codex es-tu ?</h1><p>${N} questions sur toi, et pas une seule sur l'histoire. Pas besoin d'avoir lu le Codex.</p><p class="m">Tes réponses dessinent ta personnalité sur ${K.length} traits. Ce profil est ensuite comparé à celui de ${PK.length} personnages. Réponds comme tu es, pas comme tu voudrais être : c'est là que ça devient intéressant. Compte environ cinq minutes.</p>
+<button class="go" id="a">${enCours?"Reprendre à la question "+(i+1):fini?"Revoir mon résultat":"Commencer"}</button>${enCours||fini?'<button class="go l" id="b">Recommencer</button>':""}`;
+document.getElementById("a").onclick=()=>fini?resultat():question();const b=document.getElementById("b");if(b)b.onclick=neuf}
+function neuf(){rep=[];i=0;garde();teinte("#d6323f");question()}
+function question(){const q=Q[i],L=["Pas du tout moi","Plutôt pas","Ça dépend","Plutôt moi","Complètement moi"];
+M.innerHTML=`<div class="top"><button id="r">← ${i?"Question précédente":"Retour"}</button><span>${i+1} / ${N}</span></div><div class="bar"><i style="width:${100*i/N}%"></i></div><div class="q"><h2 tabindex="-1">${q.q||"« "+q.s+" »"}</h2><div class="rep">${ordre[i].map(k=>`<button data-k="${k}" ${rep[i]===k?'class="on"':""}>${q.a?q.a[k][0]:L[k]}</button>`).join("")}</div></div>`;
+document.getElementById("r").onclick=()=>{if(i){i--;garde();question()}else accueil()};
+M.querySelectorAll(".rep button").forEach(b=>b.onclick=()=>{rep[i]=+b.dataset.k;if(i<N-1){i++;garde();question()}else{garde();resultat()}});haut();M.querySelector("h2").focus({preventScroll:true});M.querySelector("h2").style.outline="none"}
+const pct=c=>Math.max(3,Math.min(98,Math.round(50+48*c)));
+const liste=a=>a.length>1?a.slice(0,-1).join(", ")+" et "+a[a.length-1]:a[0];
+function resultat(){const z=profil(rep),r=classe(z),plat=r.force<2,id=r.liste[0][0],p=plat?PONEY:P[id];teinte(p.c);
+const mot=k=>TRAITS[k][z[k]>0?2:1],forts=[...K].sort((a,b)=>Math.abs(z[b])-Math.abs(z[a])).slice(0,3);
+const communs=plat?[]:K.filter(k=>z[k]*p.z[k]>0).sort((a,b)=>z[b]*p.z[b]-z[a]*p.z[a]).slice(0,4).filter(k=>!forts.includes(k)),de=n=>/^[AI]/.test(n)?"d'"+n:n.startsWith("Le ")?"du "+n.slice(3):"de "+n,ecart=plat?null:[...K].sort((a,b)=>z[a]*p.z[a]-z[b]*p.z[b])[0];
+M.innerHTML=`<div class="q"><p class="m" style="margin-bottom:4px">Tu es…</p><h1>${p.n}</h1><p class="t">${p.t}</p>
+${p.i?`<img class="im" style="${p.i==="isidora"?"object-position:50% 0":""}" src="${p.i==="isidora"?"img/isidora.webp":"img/perso/"+p.i+".webp"}" alt="Portrait de ${p.n}">`:`<div class="em" aria-hidden="true">${p.e}</div>`}
+<p>${p.d}</p>${plat?"":`<blockquote>« ${p.q} »</blockquote>`}
+<div class="two"><div><h3>Tes forces</h3><ul>${p.f.map(x=>`<li>${x}</li>`).join("")}</ul></div><div><h3>Tes points faibles</h3><ul>${p.w.map(x=>`<li>${x}</li>`).join("")}</ul></div></div>
+${plat?"":`<section><h3>Pourquoi ce personnage ?</h3><p>Ce qui ressort le plus de tes réponses : tu es ${liste(forts.map(mot))}. ${communs.length?`Ce qui te rapproche aussi ${de(p.n)}, c'est ton côté ${liste(communs.map(mot))}.`:`C'est exactement le portrait ${de(p.n)}.`}${z[ecart]*p.z[ecart]<-.15?` La plus grande différence entre vous : toi, tu es plutôt ${mot(ecart)}.`:""}</p></section>`}
+<section><h3>Ton profil</h3>${K.map(k=>{const v=Math.max(-1,Math.min(1,z[k]/3));return`<div class="tr" title="${TRAITS[k][0]}"><span class="${v<-.12?"h":""}">${TRAITS[k][1]}</span><div class="g"><i style="${v<0?`right:50%`:`left:50%`};width:${Math.abs(v)*50}%"></i></div><span class="${v>.12?"h":""}">${TRAITS[k][2]}</span></div>`}).join("")}</section>
+<section><h3>Les plus proches de toi</h3>${r.liste.slice(0,5).map(([k,c])=>`<div class="pro"><span>${P[k].e} ${P[k].n}</span><b>${pct(c)} %</b></div>`).join("")}<p class="m">À l'opposé de toi : ${P[r.liste[PK.length-1][0]].n}.</p></section>
+<section class="two"><div><h3>Tu t'entendrais bien avec</h3>${p.b}</div><div><h3>Tu aurais du mal avec</h3>${p.m}</div></section>
+<button class="go" id="s">Copier mon résultat</button><button class="go l" id="b">Recommencer</button><p class="m" id="o" role="status"></p></div>`;
+document.getElementById("b").onclick=neuf;
+document.getElementById("s").onclick=async()=>{const t=`${p.e} Je suis **${p.n}** dans le Codex Infinitum !\n*${p.t}*\n${plat?"":r.liste.slice(0,3).map(([k,c],j)=>`${["🥇","🥈","🥉"][j]} ${P[k].n} : ${pct(c)} %`).join("\n")+"\n"}Et toi ? https://grandpatronluigi.github.io/quel-personnage.html`,o=document.getElementById("o");try{await navigator.clipboard.writeText(t);o.textContent="Copié ! Tu peux le coller sur Discord."}catch(e){o.textContent=t}};haut()}
+accueil();
+</script></body></html>
