@@ -774,7 +774,7 @@ window.F3D = (function () {
       else if (tw < 400.) { vec3 p = o + d * tw; float fd = exp(-tw * .015); vec3 n = normalize(vec3((fbm(p.xz * .5 + uT * .12) - .47) * .30 * fd, 1., (fbm(p.xz * .5 + 8. - uT * .10) - .47) * .34 * fd)); vec3 r = reflect(d, n); r.y = abs(r.y) + .004; c = mix(uC * .30, ciel(r), .25 + .65 * pow(1. - max(-d.y, 0.), 4.)); vec2 g = p.xz - vec2(HO.x, 34.); c += mix(uA, uB, .5) * .10 * exp(-length(g * vec2(1., .5)) * .16) * (.5 + ns(p.xz * 2.)); c = mix(c, uC * 1.2 + uA * .15, 1. - exp(-tw * .006)); t = tw; }
       /* l'eau qui monte vers lui */ vec3 kh = pj(HO); for (int i = 0; i < 26; i++) { float f = float(i), l = fract(uT * (.035 + .03 * h1(f)) + h1(f + 4.)), a = h1(f + 7.) * TAU + l * 7.; vec3 w = vec3(HO.x + cos(a) * 7. * pow(1. - l, 1.4), mix(-2.6, HO.y - 1., l), HO.z + sin(a) * 4. * (1. - l)); vec3 k = pj(w); vec2 e = (qq - k.xy) * vec2(1., .45); c += mix(uB, vec3(1.), .4) * .0000045 / (dot(e, e) + .0000050) * smoothstep(0., .1, l) * smoothstep(1., .85, l) * .55; }
       /* les six lumières */ for (int i = 0; i < 6; i++) { float a = float(i) / 6. * TAU + uT * .16; vec3 w = HO + vec3(cos(a) * 8.4, sin(a) * 3.4 + 1.2 * cos(a), -4.); vec3 k = pj(w); float e = length(qq - k.xy); c += six(i) * (.00016 / (e * e + .00018) + .006 / (e + .03)) * (.85 + .15 * sin(uT * 1.4 + float(i) * 2.)); } c += mix(uA, uB, .4) * embers(q, .16) * .45; return c; }`;
-  SC.faille = RM + `
+  SC.dechirure = RM + `
     /* la plage de sable noir, sous la faille : l'œil la remplit, les bannières attendent sur la mer, et il reste une porte et une demi-pelle */
     const vec3 HO = vec3(3.4, 13.5, 40.);
     float gro(vec2 p){ return .55 * fbm(p * .22 + 3.) + .035 * ns(p * 3.4) - .30 - .13 * max(p.y - 6., 0.); }
@@ -811,7 +811,7 @@ window.F3D = (function () {
     const orb = () => { const m = by.moon ? by.moon[0] : null, s = by.sun ? by.sun[0] : null; if (m) return { p: P(m, .8, .2, .07), sun: 0, c: m[1][0] }; if (s) return { p: P(s, .5, .3, .08), sun: 1, c: s[1][0] }; return null; };
     const set = (k, skip) => { o.k = k; o.skip = ["sky", ...skip]; };
     const f = o; let O = orb();
-    const own = { "codex-tome-8": ["guerre", 0, "255,90,60", "255,205,120", "90,20,70"], "codex-tome-9": ["solus", 0], "codex-t9-c2": ["solus", 1], "codex-t9-c3": ["bureau", 0], "codex-tome-10": ["terrasse", 1], "codex-t10-c1": ["terrasse", 0], "codex-t10-c5": ["faille", 0, "140,64,255", "230,205,255", "22,14,46"], "codex-t10-c4": ["brisure", 0, "130,60,255", "225,190,255", "34,14,72"], "codex-t10-c3": ["terrasse", 0, "255,190,110", "110,140,230", "8,14,40"], "codex-t10-c2": ["trone", 3, "255,60,60", "120,110,255", "40,8,30"], mods: ["cubes", 0], "codex-quiz": ["biblio", 0], "codex-quiz-q": ["biblio", 1], "codex-quiz-end": ["biblio", 2] }[name] || LIEUX[name];
+    const own = { "codex-tome-8": ["guerre", 0, "255,90,60", "255,205,120", "90,20,70"], "codex-tome-9": ["solus", 0], "codex-t9-c2": ["solus", 1], "codex-t9-c3": ["bureau", 0], "codex-tome-10": ["terrasse", 1], "codex-t10-c1": ["terrasse", 0], "codex-t10-c5": ["dechirure", 0, "140,64,255", "230,205,255", "22,14,46"], "codex-t10-c4": ["brisure", 0, "130,60,255", "225,190,255", "34,14,72"], "codex-t10-c3": ["terrasse", 0, "255,190,110", "110,140,230", "8,14,40"], "codex-t10-c2": ["trone", 3, "255,60,60", "120,110,255", "40,8,30"], mods: ["cubes", 0], "codex-quiz": ["biblio", 0], "codex-quiz-q": ["biblio", 1], "codex-quiz-end": ["biblio", 2] }[name] || LIEUX[name];
     if (own) { o.lieu = 1; set(own[0], B.map(b => b[0])); hue(own[2] || sky[0], own[3] || sky[1], own[4] || sky[0]); o.v = own[1]; return o; }
     if (name === "codex-chapitre-i-l-origine-de-kj") { set("cristal", ["galaxy", "glow"]); hue("255,40,50", "255,120,90", "60,10,30"); o.n = [.5, .0, .30, 0]; }
     else if (has("bands") && !has("galaxy")) { set("portes", ["bands", "glow"]); hue("217,180,91"); }
@@ -840,10 +840,10 @@ window.F3D = (function () {
   }
 
   /* ---------- moteur ---------- */
-  let cv, gl, cur = null, vb, dead = false, par = null, prog = {}, lv = 1, acc = 0, n = 0, lastT = 0, mx = 0, my = 0, sx = 0, sy = 0, odd = 0, onReady = null, shown = false;
+  let rates = 0, cv, gl, cur = null, vb, dead = false, par = null, prog = {}, lv = 1, acc = 0, n = 0, lastT = 0, mx = 0, my = 0, sx = 0, sy = 0, odd = 0, onReady = null, shown = false;
   const Q = [.8, .6, .45, .32], mem = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { } } };
   function init(canvas) {
-    cv = canvas; const PF = window.PERF ? PERF.n : 1; if (PF > 3 || mem.get("f3dmort") === "1") { dead = true; return false; } try { gl = cv.getContext("webgl", { alpha: false, antialias: false, depth: false, powerPreference: "high-performance" }); } catch (e) { }
+    cv = canvas; const PF = window.PERF ? PERF.n : 1; if (PF > 3 || Date.now() - (+mem.get("f3dstop") || 0) < 6 * 36e5) { dead = true; return false; } try { gl = cv.getContext("webgl", { alpha: false, antialias: false, depth: false, powerPreference: "high-performance" }); } catch (e) { }
     if (!gl || gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT).precision < 20) { dead = true; return false; }
     par = gl.getExtension("KHR_parallel_shader_compile"); vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     const s = +mem.get("f3dq2"); lv = mem.get("f3dq2") !== null && s >= 0 && s < Q.length ? s : (matchMedia("(pointer: coarse)").matches ? Math.max(2, PF) : [1, 1, 2, 3][PF]);
@@ -863,7 +863,7 @@ window.F3D = (function () {
   function hide() { shown = false; if (cv) cv.style.opacity = "0"; }
   function size() { const q = Q[lv] * Math.min(1.5, devicePixelRatio || 1), W = innerWidth, H = innerHeight, m = Math.min(1, Math.sqrt(1.15e6 / (W * H * q * q))); const w = Math.max(2, Math.round(W * q * m)), h = Math.max(2, Math.round(H * q * m)); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } }
   /* rend le décor à utiliser (ou null) ; "ready" est rappelé quand la scène est prête */
-  function set(name, B, ready) { if (dead || !gl) return null; const o = pick(name, B); cur = o; onReady = ready; acc = n = lastT = 0; if (!o) { hide(); return null; } o.p = build(o.k); if (o.p.ok) { cv.style.opacity = "1"; shown = true; return o; } hide(); return null; }
+  function set(name, B, ready) { if (dead || !gl) return null; const o = pick(name, B); cur = o; onReady = ready; acc = n = lastT = 0; if (!o) { hide(); return null; } o.p = build(o.k); if (o.p.bad) { cur = null; hide(); return null; } if (o.p.ok) { cv.style.opacity = "1"; shown = true; return o; } hide(); return null; }
   function draw(t, read) {
     const o = cur, p = o.p, u = p.u, W = cv.width, H = cv.height, as = W / H, mn = Math.min(1, as), X = a => [(a[0] - .5) * as, a[1], a[2] * mn, a[3] || 0];
     gl.viewport(0, 0, W, H); gl.useProgram(p.p); gl.uniform2f(u.uR, W, H); gl.uniform2f(u.uM, sx, sy); gl.uniform1f(u.uT, t); gl.uniform1f(u.uL, read); gl.uniform1f(u.uSd, o.sd); gl.uniform1f(u.uV, o.v); gl.uniform1f(u.uH, o.k === "londres" ? (d => d.getHours() % 12 + d.getMinutes() / 60)(new Date()) : o.h); gl.uniform3fv(u.uA, o.a); gl.uniform3fv(u.uB, o.b); gl.uniform3fv(u.uC, o.c);
@@ -875,7 +875,7 @@ window.F3D = (function () {
     if (dead || !cur) return false; const p = cur.p;
     if (!p.ok) { if (!check(p)) { if (p.bad) cur = null; return false; } if (onReady) onReady(); return false; }
     if (!shown) return false; if (window.CINE && CINE.actif) { lastT = 0; acc = n = 0; if (CINE.couvre) return true; } const s = scrollY / Math.max(1, innerHeight); sx += (mx - sx) * .04; sy += (my * .6 + Math.sin(s * .5) * .4 - sy) * .04;
-    if (lastT) { acc += Math.min(200, now - lastT); if (++n >= 45) { const d = acc / n; acc = n = 0; if (d > 26) { if (lv < Q.length - 1) { lv++; mem.set("f3dq2", lv); } else if (d > 45) { dead = true; mem.set("f3dmort", "1"); hide(); if (onReady) onReady(); return false; } } } } lastT = now;
+    if (lastT) { acc += Math.min(200, now - lastT); if (++n >= 45) { const d = acc / n; acc = n = 0; if (d > 26) { if (lv < Q.length - 1) { lv++; mem.set("f3dq2", lv); } else if (d > 45) { /* trop lourd : on laisse tomber ce décor-là ; au troisième, tous, mais seulement pour quelques heures */ p.bad = true; p.ok = false; if (++rates > 2) { dead = true; mem.set("f3dstop", Date.now()); } cur = null; hide(); if (onReady) onReady(); return false; } } } } lastT = now;
     if (lv === Q.length - 1 && (odd ^= 1)) return true; size(); draw(now / 1000, cur.lieu && cur.k !== "accueil" ? read + .05 : read); return true;
   }
   return { init, set, frame, pick, get on() { return shown && !dead; }, _: { SC, build, check, draw, get gl() { return gl; }, use(o) { cur = o; }, cv: () => cv } };
