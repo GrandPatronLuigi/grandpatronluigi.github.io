@@ -1,0 +1,23 @@
+{
+  "id": "/",
+  "name": "Recueil des créations de GPL",
+  "short_name": "Recueil de GPL",
+  "description": "Le Codex Infinitum et les autres univers de GPL, à lire en entier.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b080c",
+  "theme_color": "#0b080c",
+  "categories": ["books", "entertainment"],
+  "icons": [
+    { "src": "img/appli/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/appli/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "img/appli/icone-pleine-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Codex Infinitum", "url": "/#codex" },
+    { "name": "Carte 3D", "url": "/carte.html" },
+    { "name": "Quiz du Codex", "url": "/#codex-quiz" }
+  ]
+}

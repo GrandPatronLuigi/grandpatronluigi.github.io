@@ -1,5 +1,10 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="/appli.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/appli/icone-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/img/appli/icone-192.png">
+<link rel="apple-touch-icon" href="/img/appli/icone-180.png">
+<meta name="apple-mobile-web-app-title" content="Recueil de GPL">
 <title>Le petit-déjeuner harmonieux · Codex Infinitum</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Recueil des créations de GPL">
@@ -145,4 +150,5 @@ async function partage(m){m+="\nhttps://grandpatronluigi.github.io/petit-dejeune
 function pause(){if(!marche)return;marche=false;if(A)A.suspend();carte(`<h2>Pause</h2><p>Personne ne mâche.</p><button class="go" id="g">Reprendre</button><button class="go l" id="n">Recommencer</button><button class="go l" id="r">Menu</button>`);clic("g",()=>{audio();$("voile").hidden=true;S.tenu.fill(null);const c=t;let k=3;const d=()=>{if(k){juge(k--,"#fff6e4");setTimeout(d,520)}else{t=c;avant=performance.now();marche=true}};d()});clic("n",()=>lance(num));clic("r",()=>{audio();accueil()})}
 $("bp").onclick=pause;const ic=()=>{$("bs").textContent=son?"🔊":"🔇";$("bs").setAttribute("aria-label",son?"Couper le son":"Remettre le son")};$("bs").onclick=()=>{son=!son;ecrire("son",son);ic();if(bus)bus.gain.value=son?.75:0};ic();document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
 taille();accueil();requestAnimationFrame(p=>{avant=p;boucle(p)});
-</script></body></html>
+</script><script src="appli.js?v=1"></script>
+</body></html>

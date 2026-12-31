@@ -1,5 +1,10 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="/appli.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/appli/icone-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/img/appli/icone-192.png">
+<link rel="apple-touch-icon" href="/img/appli/icone-180.png">
+<meta name="apple-mobile-web-app-title" content="Recueil de GPL">
 <title>La carte des relations du Codex</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Recueil des créations de GPL">
@@ -107,4 +112,5 @@ let rz,lw=0;addEventListener("resize",()=>{if(innerWidth===lw&&innerWidth<=860)r
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);choisir(I[h]?h:null)});
 {const h=location.hash.slice(1);if(I[h])sel=h}place(true);menus();panneau();
 if(premier){$("tb").innerHTML=`<button class="w" data-t="0">Je n'ai rien lu</button>`+Array.from({length:10},(_,i)=>`<button data-t="${i+1}">Tome ${i+1}</button>`).join("")+`<button class="w" data-t="10">J'ai tout lu, montre-moi tout</button>`;$("tb").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("dlg").close();const h=location.hash.slice(1);if(I[h])sel=h;vaTome(+b.dataset.t)});$("dlg").showModal()}
-</script></body></html>
+</script><script src="appli.js?v=1"></script>
+</body></html>

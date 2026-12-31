@@ -1,5 +1,10 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="/appli.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/appli/icone-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/img/appli/icone-192.png">
+<link rel="apple-touch-icon" href="/img/appli/icone-180.png">
+<meta name="apple-mobile-web-app-title" content="Recueil de GPL">
 <title>Quel personnage du Codex es-tu ?</title>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Recueil des créations de GPL">
@@ -176,4 +181,5 @@ ${plat?"":`<section><h3>Pourquoi ce personnage ?</h3><p>Ce qui ressort le plus d
 document.getElementById("b").onclick=neuf;
 document.getElementById("s").onclick=async()=>{const t=`${p.e} Je suis **${p.n}** dans le Codex Infinitum !\n*${p.t}*\n${plat?"":r.liste.slice(0,3).map(([k,c],j)=>`${["🥇","🥈","🥉"][j]} ${P[k].n} : ${pct(c)} %`).join("\n")+"\n"}Et toi ? https://grandpatronluigi.github.io/quel-personnage.html`,o=document.getElementById("o");try{await navigator.clipboard.writeText(t);o.textContent="Copié ! Tu peux le coller sur Discord."}catch(e){o.textContent=t}};haut()}
 accueil();
-</script></body></html>
+</script><script src="appli.js?v=1"></script>
+</body></html>

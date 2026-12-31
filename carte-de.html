@@ -6,6 +6,11 @@
 <script>/* toujours la dernière version : si le navigateur a gardé une ancienne page en mémoire, on la remplace tout de suite */
 (function(){try{if(!/^http/.test(location.protocol))return;var u=location.pathname+location.search;fetch(u,{method:"HEAD",cache:"no-store"}).then(function(r){var m=r.headers.get("last-modified");if(!r.ok||!m)return;var n=Date.parse(m),d=Date.parse(document.lastModified);if(!(n>d+1500))return;var k="maj:"+location.pathname;if(sessionStorage.getItem(k)===m)return;sessionStorage.setItem(k,m);return fetch(u,{cache:"reload"}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="/appli.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/appli/icone-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/img/appli/icone-192.png">
+<link rel="apple-touch-icon" href="/img/appli/icone-180.png">
+<meta name="apple-mobile-web-app-title" content="Recueil de GPL">
 <title>3D-Karte der Realität · GPLs Werke</title>
 <meta name="description" content="Die fünf Teile der Realität des Codex Infinitum, ihre Orte und Bauwerke, in 3D zu erkunden.">
 <meta property="og:title" content="3D-Karte der Realität">
@@ -1463,5 +1468,6 @@ console.log("[carte] prête en " + (performance.now() | 0) + " ms"); /* l'entré
 const direct = location.hash.startsWith("#realm:"); if (direct || !window.CINE || !CINE.ok || REDUCE.matches || document.hidden || !ENT.joue(readHash)) { setTimeout(readHash, 300); setTimeout(charge, 2500); if (direct && window.CINE) CINE.joue({ cle: CINE.a(location.hash.slice(1)) && location.hash.startsWith("#realm:") ? location.hash.slice(1) : "realite", ouverture: true, titre: () => ["", document.title.split(/ [—·|-] /)[0]] }); }
 const ld = document.getElementById("loading"); ld.style.opacity = 0; setTimeout(() => ld.remove(), 700);
 </script>
+<script src="appli.js?v=1"></script>
 </body>
 </html>
