@@ -150,5 +150,5 @@ async function partage(m){m+="\nhttps://grandpatronluigi.github.io/petit-dejeune
 function pause(){if(!marche)return;marche=false;if(A)A.suspend();carte(`<h2>Pause</h2><p>Personne ne mâche.</p><button class="go" id="g">Reprendre</button><button class="go l" id="n">Recommencer</button><button class="go l" id="r">Menu</button>`);clic("g",()=>{audio();$("voile").hidden=true;S.tenu.fill(null);const c=t;let k=3;const d=()=>{if(k){juge(k--,"#fff6e4");setTimeout(d,520)}else{t=c;avant=performance.now();marche=true}};d()});clic("n",()=>lance(num));clic("r",()=>{audio();accueil()})}
 $("bp").onclick=pause;const ic=()=>{$("bs").textContent=son?"🔊":"🔇";$("bs").setAttribute("aria-label",son?"Couper le son":"Remettre le son")};$("bs").onclick=()=>{son=!son;ecrire("son",son);ic();if(bus)bus.gain.value=son?.75:0};ic();document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});
 taille();accueil();requestAnimationFrame(p=>{avant=p;boucle(p)});
-</script><script src="appli.js?v=1"></script>
+</script><script src="appli.js?v=2"></script>
 </body></html>

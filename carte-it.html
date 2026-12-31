@@ -1468,6 +1468,6 @@ console.log("[carte] prête en " + (performance.now() | 0) + " ms"); /* l'entré
 const direct = location.hash.startsWith("#realm:"); if (direct || !window.CINE || !CINE.ok || REDUCE.matches || document.hidden || !ENT.joue(readHash)) { setTimeout(readHash, 300); setTimeout(charge, 2500); if (direct && window.CINE) CINE.joue({ cle: CINE.a(location.hash.slice(1)) && location.hash.startsWith("#realm:") ? location.hash.slice(1) : "realite", ouverture: true, titre: () => ["", document.title.split(/ [—·|-] /)[0]] }); }
 const ld = document.getElementById("loading"); ld.style.opacity = 0; setTimeout(() => ld.remove(), 700);
 </script>
-<script src="appli.js?v=1"></script>
+<script src="appli.js?v=2"></script>
 </body>
 </html>
