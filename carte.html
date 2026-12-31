@@ -7,6 +7,19 @@
 (function(){try{if(!/^http/.test(location.protocol))return;var u=location.pathname+location.search;fetch(u,{method:"HEAD",cache:"no-store"}).then(function(r){var m=r.headers.get("last-modified");if(!r.ok||!m)return;var n=Date.parse(m),d=Date.parse(document.lastModified);if(!(n>d+1500))return;var k="maj:"+location.pathname;if(sessionStorage.getItem(k)===m)return;sessionStorage.setItem(k,m);return fetch(u,{cache:"reload"}).then(function(){location.reload()})}).catch(function(){})}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Carte 3D de la Réalité · Recueil de GPL</title>
+<meta name="description" content="Les cinq parties de la réalité du Codex Infinitum, leurs lieux et leurs structures, à explorer en 3D.">
+<meta property="og:title" content="Carte 3D de la Réalité">
+<meta property="og:description" content="Les cinq parties de la réalité du Codex Infinitum, leurs lieux et leurs structures, à explorer en 3D.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Recueil des créations de GPL">
+<meta property="og:url" content="https://grandpatronluigi.github.io/carte.html">
+<meta property="og:image" content="https://grandpatronluigi.github.io/img/apercu/carte.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Carte 3D de la Réalité">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#d6323f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Spectral:ital,wght@0,400;0,600;1,400&family=Barlow+Condensed:wght@500;600&display=swap" rel="stylesheet">
 <style>
