@@ -152,15 +152,32 @@ main { position: relative; z-index: 1; }
 .world:hover { border-color: var(--w-acc); }
 .world .big { position: absolute; right: -10px; bottom: -40px; font-family: var(--w-font); font-size: 180px; line-height: 1; opacity: .08; pointer-events: none; }
 
-.cats { display: grid; grid-template-columns: minmax(0, 3fr) minmax(260px, 1fr); gap: 28px; align-items: start; }
-@media (max-width: 980px) { .cats { grid-template-columns: 1fr; } }
-.mapcard { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; min-height: 420px; padding: 26px; border-radius: 18px; text-decoration: none; color: #eeeaf6; overflow: hidden;
+.orbite { position: relative; display: grid; place-items: center; height: 690px; margin: 6px 0; }
+.orbite .piste { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.orbite .piste path { fill: none; stroke: #d6323f; stroke-opacity: .32; stroke-width: 1.4; stroke-dasharray: 2 9; stroke-linecap: round; }
+.orbite .world.codex { z-index: 2; width: min(600px, 100%); height: 370px; min-height: 0; padding: 34px 36px; border-color: rgba(214,50,63,.6); border-radius: 20px; align-content: end; gap: 10px;
+  background: linear-gradient(180deg, rgba(6,4,6,.05) 0%, rgba(6,4,6,.45) 42%, rgba(6,4,6,.94) 88%), 50% 22%/118% no-repeat url(img/codex-terre.webp) #050406; box-shadow: 0 0 90px -18px rgba(214,50,63,.6), 0 30px 70px -30px #000; }
+.orbite .world.codex:hover { border-color: #ff5a63; }
+.orbite .world.codex h2 { font-size: 58px; line-height: .98; text-shadow: 0 2px 18px #000; }
+.orbite .world.codex .k { color: #ff7d82; text-shadow: 0 1px 8px #000; }
+.orbite .world.codex p { opacity: .95; text-shadow: 0 1px 8px #000; }
+.orbite .world.codex .go { margin-top: 6px; color: #ff7d82; font-size: 17px; }
+.orbite .world.codex .big { display: none; }
+.sat { position: absolute; left: 0; top: 0; z-index: 1; width: 148px; height: 148px; display: grid; align-content: center; justify-items: center; gap: 4px; padding: 12px; border-radius: 50%; text-align: center; text-decoration: none; color: #f4eefb; border: 1px solid var(--s); will-change: transform; background: var(--f); box-shadow: 0 0 34px -8px var(--s), inset -14px -18px 34px rgba(0,0,0,.65); transition: box-shadow .25s; }
+.sat b { font: 500 19px/1.08 "Cinzel", serif; text-shadow: 0 1px 6px #000, 0 0 14px #000; }
+.sat small { font: 600 14px var(--ui); letter-spacing: .06em; color: var(--c); text-shadow: 0 1px 6px #000; }
+.sat:hover, .sat:focus-visible { box-shadow: 0 0 54px -2px var(--s), inset -14px -18px 34px rgba(0,0,0,.45); }
+.sat.realite { --s: #e6c46a; --c: #f3d98d; --f: linear-gradient(rgba(7,7,12,.5), rgba(7,7,12,.62)), center/cover url(img/orbite-realite.webp); }
+.sat.qualdi { --s: #8d7bff; --c: #f0c873; --f: linear-gradient(rgba(22,14,64,.5), rgba(12,9,38,.7)), center/cover url(img/orbite-qualdi.webp); }
+.sat.dieux { --s: #c07af0; --c: #f0cf7d; --f: radial-gradient(circle at 34% 28%, #b98a2e 0%, #5a1f78 46%, #150a1e 100%); }
+@media (max-width: 920px) { .orbite { height: 640px; } .orbite .world.codex { width: min(480px, 100%); height: 340px; } .orbite .world.codex h2 { font-size: 48px; } .sat { width: 128px; height: 128px; } .sat b { font-size: 16.5px; } }
+@media (max-width: 720px) { .orbite { height: 650px; margin-inline: -8px; } .orbite .world.codex { width: calc(100% - 96px); height: 340px; padding: 20px; background-size: auto, 170%; background-position: 0 0, 50% 0; } .orbite .world.codex h2 { font-size: clamp(31px, 9.4vw, 46px); letter-spacing: .05em; } .orbite .world.codex p { font-size: 16.5px; line-height: 1.4; } .sat { width: 114px; height: 114px; padding: 8px; } .sat b { font-size: 14.5px; } .sat small { font-size: 13px; } }
+.mapcard { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; min-height: 260px; padding: 26px; border-radius: 18px; text-decoration: none; color: #eeeaf6; overflow: hidden;
   border: 1px solid rgba(230,196,106,.45); background: linear-gradient(rgba(6,5,12,.15), rgba(6,5,12,.88)), center/cover url(img/realite.webp); box-shadow: 0 20px 60px -25px rgba(0,0,0,.8); transition: transform .3s ease, box-shadow .3s ease; }
 .mapcard:hover { transform: translateY(-4px); box-shadow: 0 30px 70px -25px rgba(230,196,106,.35); }
 .mapcard .k { position: absolute; top: 20px; right: 22px; font-family: "Cinzel", serif; font-size: 56px; color: rgba(230,196,106,.85); text-shadow: 0 0 24px rgba(230,196,106,.6); }
 .mapcard h3 { margin: 0; font-family: "Cinzel", serif; font-weight: 500; font-size: 28px; line-height: 1.15; }
 .mapcard .go { font-family: var(--ui); letter-spacing: .14em; text-transform: uppercase; font-size: 13px; color: #e6c46a; }
-@media (max-width: 980px) { .mapcard { min-height: 260px; } }
 .cat { display: grid; gap: 14px; }
 .bridge { position: relative; display: grid; gap: 8px; justify-items: center; text-align: center; padding: 30px 26px 26px; border-radius: 18px; text-decoration: none; color: #f0eaf8; overflow: hidden; border: 1px solid color-mix(in srgb, #b05cf0 45%, transparent); background: radial-gradient(60% 120% at 12% 30%, rgba(224,64,76,.32), transparent 70%), radial-gradient(60% 120% at 88% 30%, rgba(140,80,255,.38), transparent 70%), #0d0914; transition: transform .3s, box-shadow .3s; }
 .bridge:hover { transform: translateY(-4px); box-shadow: -26px 24px 70px -30px rgba(224,64,76,.6), 26px 24px 70px -30px rgba(140,80,255,.7); }
@@ -648,6 +665,25 @@ a.lockcard{grid-column:1/-1}
     if (l && !l.f && l.r >= 4 && l.p > 1 && query.trim().length < 2) { const b = document.createElement("button"); b.type = "button"; b.id = "repPill"; b.className = "reppill"; b.textContent = lec(3, { n: l.r }); b.onclick = () => allerA(id); c.parentNode.insertBefore(b, c); }
   }
 
+  /* Accueil : le Codex au centre, les autres univers tournent autour (vitesse constante, pause au survol ou au clavier) */
+  const TOUR = 80; let angle0 = 0;
+  function orbite() {
+    const z = app.querySelector(".orbite"); if (!z) return;
+    const S = [...z.querySelectorAll(".sat")], tr = z.querySelector(".piste path"), fixe = matchMedia("(prefers-reduced-motion: reduce)");
+    let P = [], pause = false, vu = true, d = 0, av = 0;
+    const mesure = () => { const W = z.clientWidth, H = z.clientHeight, s = S[0].offsetWidth, A = Math.min((W - s) / 2, 470), B = (H - s) / 2, n = 2 / 2.7, L = []; let l = 0; d = s;
+      for (let i = 0; i <= 720; i++) { const a = i / 720 * Math.PI * 2, c = Math.cos(a), q = Math.sin(a), x = W / 2 + A * Math.sign(c) * Math.pow(Math.abs(c), n), y = H / 2 + B * Math.sign(q) * Math.pow(Math.abs(q), n); if (i) l += Math.hypot(x - L[i - 1][0], y - L[i - 1][1]); L.push([x, y, l]); }
+      P = []; for (let i = 0, k = 0; i < 720; i++) { const v = l * i / 720; while (L[k + 1][2] < v) k++; const f = (v - L[k][2]) / (L[k + 1][2] - L[k][2] || 1); P.push([L[k][0] + (L[k + 1][0] - L[k][0]) * f, L[k][1] + (L[k + 1][1] - L[k][1]) * f]); }
+      tr.setAttribute("d", "M" + P.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L") + "Z"); pose(); };
+    const pose = () => S.forEach((e, i) => { const v = (((angle0 + i / S.length + .125) % 1) * 720), k = Math.floor(v), f = v - k, a = P[k], b = P[(k + 1) % 720]; e.style.transform = `translate(${(a[0] + (b[0] - a[0]) * f - d / 2).toFixed(2)}px,${(a[1] + (b[1] - a[1]) * f - d / 2).toFixed(2)}px)`; });
+    const tour = t => { if (!z.isConnected) { ro.disconnect(); return; } const dt = Math.min(100, t - (av || t)); av = t; if (!pause && vu && !fixe.matches) { angle0 = (angle0 + dt / 1000 / TOUR) % 1; pose(); } requestAnimationFrame(tour); };
+    const ro = new ResizeObserver(mesure); ro.observe(z); mesure();
+    if ("IntersectionObserver" in window) new IntersectionObserver(L => { vu = L[L.length - 1].isIntersecting; }).observe(z);
+    const arret = () => { pause = S.some(e => e.matches(":hover") && matchMedia("(hover: hover)").matches || e.matches(":focus-visible")); };
+    for (const e of S) for (const k of ["pointerenter", "pointerleave", "focus", "blur"]) e.addEventListener(k, arret);
+    requestAnimationFrame(tour);
+  }
+
   function renderHome() {
     setUniverse("home");
     document.title = T("title");
@@ -661,15 +697,17 @@ a.lockcard{grid-column:1/-1}
         <p>${esc(d.tagline)}</p>
         <span class="go">${T("open")}</span></a>`;
     };
+    const sat = u => `<a class="sat ${u}" href="#${u}" title="${esc(DATA[u].tagline)}"><b>${esc(DATA[u].name)}</b><small>${index[u].length} ${T("pages")}</small></a>`;
+    const ORB = { fr: "L'histoire principale est au centre. Les mondes secondaires tournent autour.", en: "The main story sits at the centre. The secondary worlds revolve around it.", es: "La historia principal está en el centro. Los mundos secundarios giran a su alrededor.", it: "La storia principale è al centro. I mondi secondari le girano intorno.", de: "Die Hauptgeschichte steht im Zentrum. Die Nebenwelten kreisen um sie.", ru: "В центре — основная история. Второстепенные миры вращаются вокруг неё." };
     const MAPT = {fr:["La carte","Toute la réalité en 3D : ses cinq parties, leurs lieux et leurs structures, à explorer d'un clic.","Carte 3D de la Réalité","Explorer la carte"],en:["The map","All of reality in 3D: its five parts, their places and structures, to explore in a click.","3D Map of Reality","Explore the map"],es:["El mapa","Toda la realidad en 3D: sus cinco partes, sus lugares y estructuras, para explorar con un clic.","Mapa 3D de la Realidad","Explorar el mapa"],it:["La mappa","Tutta la realtà in 3D: le sue cinque parti, i luoghi e le strutture, da esplorare con un clic.","Mappa 3D della Realtà","Esplora la mappa"],de:["Die Karte","Die ganze Realität in 3D: ihre fünf Teile, Orte und Bauwerke, mit einem Klick zu erkunden.","3D-Karte der Realität","Karte erkunden"],ru:["Карта","Вся реальность в 3D: пять частей, их места и строения — исследуй одним кликом.","3D-карта реальности","Открыть карту"]};
     app.innerHTML = `<section class="home">
       <h1>${T("title")}</h1>
       <p>${T("home_p")}</p>
       ${carteReprise()}<button class="rndbig" type="button" data-rnd>${rndText()}</button>${window.APPLI ? APPLI.html(LANG) : ""}
-      <div class="cats"><section class="cat"><h2>${T("my_univ")}</h2><p>${T("univ_p")}</p>
-      <div class="worlds">${DATA.order.map(card).join("")}</div></section>
+      <section class="cat centre"><h2>${esc(DATA.codex.name)}</h2><p>${ORB[LANG] || ORB.fr}</p>
+      <div class="orbite"><svg class="piste" aria-hidden="true"><path/></svg>${card("codex")}${DATA.order.filter(u => u !== "codex").map(sat).join("")}</div></section>
       <section class="cat mapcat">${(() => { const m = (MAPT[LANG] || MAPT.fr); return `<h2>${m[0]}</h2><p>${m[1]}</p>
-        <a class="mapcard" href="carte.html"><span class="k">3D</span><h3>${m[2]}</h3><span class="go">${m[3]} →</span></a>`; })()}</section></div>
+        <a class="mapcard" href="carte.html"><span class="k">3D</span><h3>${m[2]}</h3><span class="go">${m[3]} →</span></a>`; })()}</section>
       <section class="cat" id="amis">${(() => { const m = AMI[LANG] || AMI.en; return `<h2>${m[0]}</h2><p>${m[1]}</p>
         <a class="bridge" href="https://shi26cm.github.io/Mon-cerveau/" target="_blank" rel="noopener">
           <span class="link" aria-hidden="true"><i class="orb a"></i><i class="beam"><b></b><b></b><b></b></i><i class="orb b"></i></span>
@@ -685,6 +723,7 @@ a.lockcard{grid-column:1/-1}
       <p class="howto">${T("howto")}</p></section>
       <p class="foot">${T("foot")}</p></section>`;
     addComments("livre-d-or", T("guestbook"));
+    orbite();
   }
 
   function sideHTML(u) {
